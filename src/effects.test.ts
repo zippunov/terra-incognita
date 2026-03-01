@@ -1,4 +1,4 @@
-import { applyLandingEffects } from './effects';
+import { applyLandingEffects, applyRiverDrift } from './effects';
 import { GameState, Player } from './types';
 import { generateLabyrinth } from './generator';
 
@@ -80,5 +80,58 @@ describe('applyLandingEffects', () => {
     const s2 = applyLandingEffects({ ...state, labyrinth: lab, players: [player] }, player);
     const p2 = s2.players.find(p => p.id === 'p1')!;
     expect(p2.pos).toEqual(group.cells[1]);
+  });
+});
+
+describe('applyRiverDrift', () => {
+  function makeRiverState(): { state: GameState; player: Player } {
+    const lab = generateLabyrinth({
+      width: 8, height: 8, riverCount: 1,
+      wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 100
+    });
+    const river = lab.rivers[0];
+    if (river.cells.length < 3) throw new Error('River too short for test');
+    const player = makePlayer({ pos: { ...river.cells[0] } });
+    const state: GameState = {
+      labyrinth: lab, players: [player],
+      treasurePos: { ...lab.treasurePos }, turn: 1,
+      phase: 'playing', winner: null
+    };
+    return { state, player };
+  }
+
+  it('moves player 2 cells downstream when on a river', () => {
+    const { state } = makeRiverState();
+    const river = state.labyrinth.rivers[0];
+    const s2 = applyRiverDrift(state);
+    const p2 = s2.players[0];
+    const expectedPos = river.cells[Math.min(2, river.cells.length - 1)];
+    expect(p2.pos).toEqual(expectedPos);
+  });
+
+  it('player not on river is unaffected', () => {
+    const { state, player } = makeRiverState();
+    const offRiver = { x: 0, y: 0 };
+    const p = { ...player, pos: offRiver };
+    const s = { ...state, players: [p] };
+    const s2 = applyRiverDrift(s);
+    const p2 = s2.players[0];
+    expect(p2.isAlive).toBe(true);
+  });
+
+  it('wounded player carrying treasure drops it on river drift', () => {
+    const { state } = makeRiverState();
+    const river = state.labyrinth.rivers[0];
+    const woundedPlayer: Player = {
+      ...state.players[0],
+      health: 'wounded',
+      carryingTreasure: true,
+    };
+    const s = { ...state, players: [woundedPlayer], treasurePos: null };
+    const s2 = applyRiverDrift(s);
+    const p2 = s2.players[0];
+    expect(p2.carryingTreasure).toBe(false);
+    const mouth = river.cells[river.cells.length - 1];
+    expect(s2.treasurePos).toEqual(mouth);
   });
 });

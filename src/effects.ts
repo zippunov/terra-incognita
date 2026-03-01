@@ -1,5 +1,37 @@
 import { GameState, Player } from './types';
 
+export function applyRiverDrift(state: GameState): GameState {
+  let s = { ...state, players: [...state.players] };
+
+  for (const player of s.players) {
+    if (!player.isAlive) continue;
+
+    const river = s.labyrinth.rivers.find(r =>
+      r.cells.some(c => c.x === player.pos.x && c.y === player.pos.y)
+    );
+    if (!river) continue;
+
+    const idx = river.cells.findIndex(c => c.x === player.pos.x && c.y === player.pos.y);
+    if (idx === -1) continue;
+
+    const newIdx = Math.min(idx + 2, river.cells.length - 1);
+    const newPos = river.cells[newIdx];
+
+    let updatedPlayer = { ...player, pos: { ...newPos } };
+
+    // Wounded carrier drops treasure; it drifts to mouth
+    if (player.health === 'wounded' && player.carryingTreasure) {
+      updatedPlayer = { ...updatedPlayer, carryingTreasure: false };
+      const mouth = river.cells[river.cells.length - 1];
+      s = { ...s, treasurePos: { ...mouth } };
+    }
+
+    s = { ...s, players: s.players.map(p => p.id === player.id ? updatedPlayer : p) };
+  }
+
+  return s;
+}
+
 function updatePlayer(state: GameState, updated: Player): GameState {
   return {
     ...state,
