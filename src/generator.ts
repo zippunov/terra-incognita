@@ -1,4 +1,4 @@
-import { Labyrinth, Direction, River } from './types';
+import { Labyrinth, Direction, River, WormholeGroup } from './types';
 import { PRNG } from './prng';
 import { makeEmptyLabyrinth, setWall, neighbors, canMove, DELTA } from './labyrinth';
 
@@ -108,6 +108,41 @@ export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void
       cells: riverCells,
     };
     lab.rivers.push(river);
+  }
+}
+
+export function placeWormholes(
+  lab: Labyrinth,
+  groupCount: number,
+  perGroup: number,
+  rng: PRNG
+): void {
+  const usedCells = new Set([
+    `${lab.arsenalPos.x},${lab.arsenalPos.y}`,
+    `${lab.hospitalPos.x},${lab.hospitalPos.y}`,
+    `${lab.treasurePos.x},${lab.treasurePos.y}`,
+    `${lab.exitCell.x},${lab.exitCell.y}`,
+    ...lab.rivers.flatMap(r => r.cells.map(c => `${c.x},${c.y}`)),
+  ]);
+
+  for (let i = 0; i < groupCount; i++) {
+    const available = rng.shuffle(
+      lab.cells.flat().filter(c => c.type === 'empty' && !usedCells.has(`${c.x},${c.y}`))
+    );
+    if (available.length < perGroup) break;
+
+    const groupCells = available.slice(0, perGroup).map(c => ({ x: c.x, y: c.y }));
+
+    for (const pos of groupCells) {
+      lab.cells[pos.y][pos.x].type = 'wormhole';
+      usedCells.add(`${pos.x},${pos.y}`);
+    }
+
+    const group: WormholeGroup = {
+      id: `wormhole-group-${i}`,
+      cells: groupCells,
+    };
+    lab.wormholeGroups.push(group);
   }
 }
 

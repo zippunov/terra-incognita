@@ -1,4 +1,4 @@
-import { generateMaze, placeSpecialCells, placeRivers } from './generator';
+import { generateMaze, placeSpecialCells, placeRivers, placeWormholes } from './generator';
 import { Labyrinth } from './types';
 import { makePRNG } from './prng';
 
@@ -136,5 +136,45 @@ describe('placeRivers', () => {
         expect(lab.cells[pos.y][pos.x].type).toBe('river');
       }
     }
+  });
+});
+
+describe('placeWormholes', () => {
+  function buildLabWithRivers(seed: number): Labyrinth {
+    const lab = generateMaze(8, 8, makePRNG(seed));
+    placeSpecialCells(lab, makePRNG(seed));
+    placeRivers(lab, 2, makePRNG(seed));
+    return lab;
+  }
+
+  it('creates the requested number of groups', () => {
+    const lab = buildLabWithRivers(30);
+    placeWormholes(lab, 2, 3, makePRNG(30));
+    expect(lab.wormholeGroups.length).toBe(2);
+  });
+
+  it('each group has the correct number of cells', () => {
+    const lab = buildLabWithRivers(30);
+    placeWormholes(lab, 2, 3, makePRNG(30));
+    for (const group of lab.wormholeGroups) {
+      expect(group.cells.length).toBe(3);
+    }
+  });
+
+  it('marks wormhole cells with type wormhole', () => {
+    const lab = buildLabWithRivers(30);
+    placeWormholes(lab, 2, 3, makePRNG(30));
+    for (const group of lab.wormholeGroups) {
+      for (const pos of group.cells) {
+        expect(lab.cells[pos.y][pos.x].type).toBe('wormhole');
+      }
+    }
+  });
+
+  it('all wormhole cells are unique across groups', () => {
+    const lab = buildLabWithRivers(30);
+    placeWormholes(lab, 3, 2, makePRNG(30));
+    const all = lab.wormholeGroups.flatMap(g => g.cells).map(p => `${p.x},${p.y}`);
+    expect(new Set(all).size).toBe(all.length);
   });
 });
