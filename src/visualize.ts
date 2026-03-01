@@ -102,3 +102,27 @@ function renderRiverArrows(lab: Labyrinth): string {
   }
   return arrows.join('\n');
 }
+
+export function labyrinthToSVG(lab: Labyrinth): string {
+  const w = lab.width * CELL_SIZE;
+  const h = lab.height * CELL_SIZE;
+
+  const parts: string[] = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">`,
+    renderDefs(),
+  ];
+
+  for (let y = 0; y < lab.height; y++) {
+    for (let x = 0; x < lab.width; x++) {
+      const cell = lab.cells[y][x];
+      parts.push(renderCellBackground(x, y, cell.type));
+      parts.push(renderCellIcon(x, y, cell.type));
+      parts.push(renderWalls(x, y, cell.walls));
+    }
+  }
+
+  parts.push(renderRiverArrows(lab));
+  parts.push('</svg>');
+
+  return parts.filter(Boolean).join('\n');
+}
