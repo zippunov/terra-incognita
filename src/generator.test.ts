@@ -1,4 +1,5 @@
-import { generateMaze, placeSpecialCells, placeRivers, placeWormholes } from './generator';
+import { generateMaze, placeSpecialCells, placeRivers, placeWormholes, generateLabyrinth } from './generator';
+import { GeneratorConfig } from './types';
 import { Labyrinth } from './types';
 import { makePRNG } from './prng';
 
@@ -176,5 +177,57 @@ describe('placeWormholes', () => {
     placeWormholes(lab, 3, 2, makePRNG(30));
     const all = lab.wormholeGroups.flatMap(g => g.cells).map(p => `${p.x},${p.y}`);
     expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe('generateLabyrinth', () => {
+  const config: GeneratorConfig = {
+    width: 8,
+    height: 8,
+    riverCount: 2,
+    wormholeGroupCount: 2,
+    wormholesPerGroup: 3,
+    seed: 42,
+  };
+
+  it('returns a fully populated Labyrinth', () => {
+    const lab = generateLabyrinth(config);
+    expect(lab.width).toBe(8);
+    expect(lab.rivers.length).toBe(2);
+    expect(lab.wormholeGroups.length).toBe(2);
+    expect(lab.arsenalPos).toBeDefined();
+    expect(lab.exitCell).toBeDefined();
+  });
+
+  it('all key cells are BFS-reachable from exit', () => {
+    const lab = generateLabyrinth(config);
+    const visited = new Set<string>();
+    const queue = [{ x: lab.exitCell.x, y: lab.exitCell.y }];
+    while (queue.length > 0) {
+      const { x, y } = queue.shift()!;
+      const key = `${x},${y}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      const cell = lab.cells[y][x];
+      if (!cell.walls.N && y > 0) queue.push({ x, y: y - 1 });
+      if (!cell.walls.S && y < lab.height - 1) queue.push({ x, y: y + 1 });
+      if (!cell.walls.E && x < lab.width - 1) queue.push({ x: x + 1, y });
+      if (!cell.walls.W && x > 0) queue.push({ x: x - 1, y });
+    }
+    const { arsenalPos, hospitalPos, treasurePos } = lab;
+    expect(visited.has(`${arsenalPos.x},${arsenalPos.y}`)).toBe(true);
+    expect(visited.has(`${hospitalPos.x},${hospitalPos.y}`)).toBe(true);
+    expect(visited.has(`${treasurePos.x},${treasurePos.y}`)).toBe(true);
+  });
+
+  it('is reproducible with the same seed', () => {
+    const lab1 = generateLabyrinth(config);
+    const lab2 = generateLabyrinth(config);
+    expect(JSON.stringify(lab1)).toBe(JSON.stringify(lab2));
+  });
+
+  it('throws if width or height < 4', () => {
+    expect(() => generateLabyrinth({ ...config, width: 3 })).toThrow();
+    expect(() => generateLabyrinth({ ...config, height: 3 })).toThrow();
   });
 });

@@ -1,5 +1,5 @@
-import { Labyrinth, Direction, River, WormholeGroup } from './types';
-import { PRNG } from './prng';
+import { Labyrinth, Direction, River, WormholeGroup, GeneratorConfig } from './types';
+import { PRNG, makePRNG } from './prng';
 import { makeEmptyLabyrinth, setWall, neighbors, canMove, DELTA } from './labyrinth';
 
 function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number }): number {
@@ -164,6 +164,21 @@ export function generateMaze(width: number, height: number, rng: PRNG): Labyrint
   const startX = rng.nextInt(width);
   const startY = rng.nextInt(height);
   dfs(startX, startY);
+
+  return lab;
+}
+
+export function generateLabyrinth(config: GeneratorConfig): Labyrinth {
+  const { width, height, riverCount, wormholeGroupCount, wormholesPerGroup } = config;
+  if (width < 4 || height < 4) throw new Error('Labyrinth must be at least 4x4');
+
+  const seed = config.seed ?? Math.floor(Math.random() * 0xffffffff);
+  const rng = makePRNG(seed);
+
+  const lab = generateMaze(width, height, rng);
+  placeSpecialCells(lab, rng);
+  placeRivers(lab, riverCount, rng);
+  placeWormholes(lab, wormholeGroupCount, wormholesPerGroup, rng);
 
   return lab;
 }
