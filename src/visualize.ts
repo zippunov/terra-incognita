@@ -39,3 +39,19 @@ function renderDefs(): string {
   }).join('\n');
   return `<defs>\n${symbols}\n</defs>`;
 }
+
+function renderCellBackground(
+  x: number, y: number, type: CellType
+): string {
+  const px = x * CELL_SIZE;
+  const py = y * CELL_SIZE;
+  return `<rect x="${px}" y="${py}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${CELL_COLORS[type]}"/>`;
+}
+
+function renderCellIcon(x: number, y: number, type: CellType): string {
+  if (!ICON_PATHS[type]) return '';
+  const iconSize = 32;
+  const px = x * CELL_SIZE + (CELL_SIZE - iconSize) / 2;
+  const py = y * CELL_SIZE + (CELL_SIZE - iconSize) / 2;
+  return `<use href="#icon-${type}" x="${px}" y="${py}" width="${iconSize}" height="${iconSize}"/>`;
+}
