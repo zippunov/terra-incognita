@@ -1,4 +1,4 @@
-import { generateMaze, placeSpecialCells } from './generator';
+import { generateMaze, placeSpecialCells, placeRivers } from './generator';
 import { Labyrinth } from './types';
 import { makePRNG } from './prng';
 
@@ -91,5 +91,50 @@ describe('placeSpecialCells', () => {
       .map(p => `${p.x},${p.y}`);
     const unique = new Set(positions);
     expect(unique.size).toBe(4);
+  });
+});
+
+describe('placeRivers', () => {
+  function buildLabWithSpecials(seed: number): Labyrinth {
+    const lab = generateMaze(8, 8, makePRNG(seed));
+    placeSpecialCells(lab, makePRNG(seed));
+    return lab;
+  }
+
+  it('creates the requested number of rivers', () => {
+    const lab = buildLabWithSpecials(20);
+    placeRivers(lab, 2, makePRNG(20));
+    expect(lab.rivers.length).toBe(2);
+  });
+
+  it('each river has at least 2 cells', () => {
+    const lab = buildLabWithSpecials(20);
+    placeRivers(lab, 3, makePRNG(20));
+    for (const river of lab.rivers) {
+      expect(river.cells.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('consecutive river cells are adjacent (no diagonal)', () => {
+    const lab = buildLabWithSpecials(20);
+    placeRivers(lab, 3, makePRNG(20));
+    for (const river of lab.rivers) {
+      for (let i = 1; i < river.cells.length; i++) {
+        const a = river.cells[i - 1];
+        const b = river.cells[i];
+        const dist = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+        expect(dist).toBe(1);
+      }
+    }
+  });
+
+  it('marks river cells with type river', () => {
+    const lab = buildLabWithSpecials(20);
+    placeRivers(lab, 2, makePRNG(20));
+    for (const river of lab.rivers) {
+      for (const pos of river.cells) {
+        expect(lab.cells[pos.y][pos.x].type).toBe('river');
+      }
+    }
   });
 });

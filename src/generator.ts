@@ -1,6 +1,6 @@
-import { Labyrinth, Direction } from './types';
+import { Labyrinth, Direction, River } from './types';
 import { PRNG } from './prng';
-import { makeEmptyLabyrinth, setWall, neighbors } from './labyrinth';
+import { makeEmptyLabyrinth, setWall, neighbors, canMove, DELTA } from './labyrinth';
 
 function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -53,6 +53,62 @@ export function placeSpecialCells(lab: Labyrinth, rng: PRNG): void {
   lab.cells[exitCandidate.y][exitCandidate.x].walls[exitDir] = false;
   lab.cells[exitCandidate.y][exitCandidate.x].type = 'exit';
   lab.exitCell = { x: exitCandidate.x, y: exitCandidate.y, wallSide: exitDir };
+}
+
+export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void {
+  const MIN_LEN = 2;
+  const MAX_LEN = 6;
+  const occupiedBySpecial = new Set([
+    `${lab.arsenalPos.x},${lab.arsenalPos.y}`,
+    `${lab.hospitalPos.x},${lab.hospitalPos.y}`,
+    `${lab.treasurePos.x},${lab.treasurePos.y}`,
+    `${lab.exitCell.x},${lab.exitCell.y}`,
+  ]);
+
+  const usedCells = new Set<string>(occupiedBySpecial);
+  const dirs: Direction[] = ['N', 'S', 'E', 'W'];
+
+  for (let i = 0; i < riverCount; i++) {
+    const len = MIN_LEN + rng.nextInt(MAX_LEN - MIN_LEN + 1);
+    const allEmpty = lab.cells.flat().filter(c => !usedCells.has(`${c.x},${c.y}`));
+    if (allEmpty.length === 0) break;
+
+    const start = rng.shuffle([...allEmpty])[0];
+    const riverCells: Array<{ x: number; y: number }> = [{ x: start.x, y: start.y }];
+    let cx = start.x;
+    let cy = start.y;
+
+    for (let step = 1; step < len; step++) {
+      // Prefer to continue through open passages
+      const openDirs = rng.shuffle([...dirs]).filter(d => {
+        if (!canMove(lab, cx, cy, d)) return false;
+        const { dx, dy } = DELTA[d];
+        const nx = cx + dx;
+        const ny = cy + dy;
+        return !usedCells.has(`${nx},${ny}`);
+      });
+      if (openDirs.length === 0) break;
+      const dir = openDirs[0];
+      const { dx, dy } = DELTA[dir];
+      cx += dx;
+      cy += dy;
+      riverCells.push({ x: cx, y: cy });
+    }
+
+    if (riverCells.length < MIN_LEN) continue;
+
+    // Mark cells
+    for (const pos of riverCells) {
+      lab.cells[pos.y][pos.x].type = 'river';
+      usedCells.add(`${pos.x},${pos.y}`);
+    }
+
+    const river: River = {
+      id: `river-${i}`,
+      cells: riverCells,
+    };
+    lab.rivers.push(river);
+  }
 }
 
 export function generateMaze(width: number, height: number, rng: PRNG): Labyrinth {
