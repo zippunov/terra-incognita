@@ -73,3 +73,32 @@ function renderWalls(
 
   return lines.join('\n');
 }
+
+function renderRiverArrows(lab: Labyrinth): string {
+  const arrows: string[] = [];
+  const arrowColor = '#1a6fa8';
+  const half = CELL_SIZE / 2;
+  const tip = 7;
+  const base = 5;
+
+  for (const river of lab.rivers) {
+    for (let i = 0; i < river.cells.length - 1; i++) {
+      const a = river.cells[i];
+      const b = river.cells[i + 1];
+      // Center of the shared edge between a and b
+      const cx = (a.x + b.x) / 2 * CELL_SIZE + half;
+      const cy = (a.y + b.y) / 2 * CELL_SIZE + half;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+
+      let points: string;
+      if (dx === 1)       points = `${cx+tip},${cy} ${cx-base},${cy-base} ${cx-base},${cy+base}`;
+      else if (dx === -1) points = `${cx-tip},${cy} ${cx+base},${cy-base} ${cx+base},${cy+base}`;
+      else if (dy === 1)  points = `${cx},${cy+tip} ${cx-base},${cy-base} ${cx+base},${cy-base}`;
+      else                points = `${cx},${cy-tip} ${cx-base},${cy+base} ${cx+base},${cy+base}`;
+
+      arrows.push(`<polygon points="${points}" fill="${arrowColor}" opacity="0.7"/>`);
+    }
+  }
+  return arrows.join('\n');
+}
