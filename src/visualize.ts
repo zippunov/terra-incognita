@@ -55,3 +55,21 @@ function renderCellIcon(x: number, y: number, type: CellType): string {
   const py = y * CELL_SIZE + (CELL_SIZE - iconSize) / 2;
   return `<use href="#icon-${type}" x="${px}" y="${py}" width="${iconSize}" height="${iconSize}"/>`;
 }
+
+function renderWalls(
+  x: number, y: number,
+  walls: Record<Direction, boolean>
+): string {
+  const px = x * CELL_SIZE;
+  const py = y * CELL_SIZE;
+  const cs = CELL_SIZE;
+  const style = `stroke="${WALL_COLOR}" stroke-width="${WALL_WIDTH}" stroke-linecap="square"`;
+  const lines: string[] = [];
+
+  if (walls.N) lines.push(`<line x1="${px}" y1="${py}" x2="${px + cs}" y2="${py}" ${style}/>`);
+  if (walls.S) lines.push(`<line x1="${px}" y1="${py + cs}" x2="${px + cs}" y2="${py + cs}" ${style}/>`);
+  if (walls.E) lines.push(`<line x1="${px + cs}" y1="${py}" x2="${px + cs}" y2="${py + cs}" ${style}/>`);
+  if (walls.W) lines.push(`<line x1="${px}" y1="${py}" x2="${px}" y2="${py + cs}" ${style}/>`);
+
+  return lines.join('\n');
+}
