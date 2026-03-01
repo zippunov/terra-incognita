@@ -1,5 +1,6 @@
 // scripts/visualize.ts
 import { writeFileSync } from 'fs';
+import { join } from 'path';
 import { generateLabyrinth } from '../src';
 import { labyrinthToSVG } from '../src/visualize';
 
@@ -14,6 +15,6 @@ const CONFIG = {
 
 const lab = generateLabyrinth(CONFIG);
 const svg = labyrinthToSVG(lab);
-const outPath = 'labyrinth.svg';
+const outPath = join(__dirname, '..', 'labyrinth.svg');
 writeFileSync(outPath, svg, 'utf8');
 console.log(`Written to ${outPath} (${lab.width}x${lab.height} labyrinth)`);

@@ -91,11 +91,12 @@ function renderRiverArrows(lab: Labyrinth): string {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
 
+      // River cells are always orthogonally adjacent (dx,dy is one of ±1,0 / 0,±1)
       let points: string;
-      if (dx === 1)       points = `${cx+tip},${cy} ${cx-base},${cy-base} ${cx-base},${cy+base}`;
-      else if (dx === -1) points = `${cx-tip},${cy} ${cx+base},${cy-base} ${cx+base},${cy+base}`;
-      else if (dy === 1)  points = `${cx},${cy+tip} ${cx-base},${cy-base} ${cx+base},${cy-base}`;
-      else                points = `${cx},${cy-tip} ${cx-base},${cy+base} ${cx+base},${cy+base}`;
+      if (dx === 1)        points = `${cx+tip},${cy} ${cx-base},${cy-base} ${cx-base},${cy+base}`;
+      else if (dx === -1)  points = `${cx-tip},${cy} ${cx+base},${cy-base} ${cx+base},${cy+base}`;
+      else if (dy === 1)   points = `${cx},${cy+tip} ${cx-base},${cy-base} ${cx+base},${cy-base}`;
+      else /* dy === -1 */ points = `${cx},${cy-tip} ${cx-base},${cy+base} ${cx+base},${cy+base}`;
 
       arrows.push(`<polygon points="${points}" fill="${arrowColor}" opacity="0.7"/>`);
     }
