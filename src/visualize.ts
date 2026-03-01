@@ -1,0 +1,41 @@
+// src/visualize.ts
+import { Labyrinth, CellType, Direction } from './types';
+
+const CELL_SIZE = 64;
+const WALL_COLOR = '#2d1b0e';
+const WALL_WIDTH = 3;
+
+const CELL_COLORS: Record<CellType, string> = {
+  empty:    '#f5f0e8',
+  river:    '#b3d9f7',
+  wormhole: '#d9b3f7',
+  arsenal:  '#ffd9b3',
+  hospital: '#b3f7c8',
+  treasure: '#fff3b3',
+  exit:     '#c8f7b3',
+};
+
+// Heroicons v2 solid — MIT License https://heroicons.com
+const ICON_PATHS: Partial<Record<CellType, string>> = {
+  arsenal: `<path d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.268a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z"/>`,
+  hospital: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 9a.75.75 0 00-1.5 0v2.25H9a.75.75 0 000 1.5h2.25V15a.75.75 0 001.5 0v-2.25H15a.75.75 0 000-1.5h-2.25V9z"/>`,
+  treasure: `<path fill-rule="evenodd" clip-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/>`,
+  exit: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm4.28 10.28a.75.75 0 000-1.06l-3-3a.75.75 0 10-1.06 1.06l1.72 1.72H8.25a.75.75 0 000 1.5h5.69l-1.72 1.72a.75.75 0 101.06 1.06l3-3z"/>`,
+  wormhole: `<path fill-rule="evenodd" clip-rule="evenodd" d="M4.755 10.059a7.5 7.5 0 0112.548-3.364l1.903 1.903h-3.183a.75.75 0 100 1.5h4.992a.75.75 0 00.75-.75V4.356a.75.75 0 00-1.5 0v3.18l-1.9-1.9A9 9 0 003.306 9.67a.75.75 0 101.45.388zm15.408 3.352a.75.75 0 00-.919.53 7.5 7.5 0 01-12.548 3.364l-1.902-1.902h3.183a.75.75 0 000-1.5H2.984a.75.75 0 00-.75.75v4.992a.75.75 0 001.5 0v-3.18l1.9 1.9a9 9 0 0015.059-4.035.75.75 0 00-.53-.919z"/>`,
+};
+
+const ICON_FILL: Partial<Record<CellType, string>> = {
+  arsenal:  '#c45000',
+  hospital: '#1a7a3c',
+  treasure: '#b8860b',
+  exit:     '#2d6e1a',
+  wormhole: '#6b21a8',
+};
+
+function renderDefs(): string {
+  const symbols = (Object.keys(ICON_PATHS) as CellType[]).map(type => {
+    const fill = ICON_FILL[type] ?? '#333';
+    return `  <symbol id="icon-${type}" viewBox="0 0 24 24" fill="${fill}">\n    ${ICON_PATHS[type]}\n  </symbol>`;
+  }).join('\n');
+  return `<defs>\n${symbols}\n</defs>`;
+}
