@@ -24,8 +24,9 @@ describe('labyrinthToSVG', () => {
   });
 
   it('sets SVG dimensions from labyrinth size', () => {
-    expect(svg).toContain('width="384"');  // 6 * 64
-    expect(svg).toContain('height="384"');
+    const CELL_PX = 64;
+    expect(svg).toContain(`width="${lab.width * CELL_PX}"`);
+    expect(svg).toContain(`height="${lab.height * CELL_PX}"`);
   });
 
   it('defines icon symbols in <defs>', () => {
@@ -38,7 +39,7 @@ describe('labyrinthToSVG', () => {
 
   it('renders a <rect> for every cell', () => {
     const rectCount = (svg.match(/<rect /g) ?? []).length;
-    expect(rectCount).toBe(36); // 6*6
+    expect(rectCount).toBe(lab.width * lab.height);
   });
 
   it('uses arsenal color for arsenal cell', () => {
