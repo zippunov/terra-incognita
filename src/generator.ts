@@ -1,6 +1,59 @@
-import { Labyrinth } from './types';
+import { Labyrinth, Direction } from './types';
 import { PRNG } from './prng';
 import { makeEmptyLabyrinth, setWall, neighbors } from './labyrinth';
+
+function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+
+export function placeSpecialCells(lab: Labyrinth, rng: PRNG): void {
+  const MIN_DIST = 3;
+  const allCells = lab.cells.flat().filter(c => c.type === 'empty');
+  const placed: Array<{ x: number; y: number }> = [];
+
+  function pickCell(): { x: number; y: number } {
+    const candidates = rng.shuffle([...allCells]);
+    for (const cell of candidates) {
+      if (placed.every(p => manhattanDist(p, cell) >= MIN_DIST)) {
+        return cell;
+      }
+    }
+    // Relax constraint: just pick any unused empty cell
+    return candidates.find(c => !placed.some(p => p.x === c.x && p.y === c.y))!;
+  }
+
+  // Place arsenal
+  const arsenal = pickCell();
+  placed.push(arsenal);
+  lab.cells[arsenal.y][arsenal.x].type = 'arsenal';
+  lab.arsenalPos = { x: arsenal.x, y: arsenal.y };
+
+  // Place hospital
+  const hospital = pickCell();
+  placed.push(hospital);
+  lab.cells[hospital.y][hospital.x].type = 'hospital';
+  lab.hospitalPos = { x: hospital.x, y: hospital.y };
+
+  // Place treasure
+  const treasure = pickCell();
+  placed.push(treasure);
+  lab.cells[treasure.y][treasure.x].type = 'treasure';
+  lab.treasurePos = { x: treasure.x, y: treasure.y };
+
+  // Place exit: open one outer wall of a perimeter cell
+  const perimeterCells = allCells.filter(c =>
+    (c.x === 0 || c.x === lab.width - 1 || c.y === 0 || c.y === lab.height - 1) &&
+    !placed.some(p => p.x === c.x && p.y === c.y)
+  );
+  const exitCandidate = rng.shuffle([...perimeterCells])[0];
+  const exitDir: Direction =
+    exitCandidate.y === 0 ? 'N' :
+    exitCandidate.y === lab.height - 1 ? 'S' :
+    exitCandidate.x === 0 ? 'W' : 'E';
+  lab.cells[exitCandidate.y][exitCandidate.x].walls[exitDir] = false;
+  lab.cells[exitCandidate.y][exitCandidate.x].type = 'exit';
+  lab.exitCell = { x: exitCandidate.x, y: exitCandidate.y, wallSide: exitDir };
+}
 
 export function generateMaze(width: number, height: number, rng: PRNG): Labyrinth {
   const lab = makeEmptyLabyrinth(width, height);

@@ -1,4 +1,4 @@
-import { generateMaze } from './generator';
+import { generateMaze, placeSpecialCells } from './generator';
 import { Labyrinth } from './types';
 import { makePRNG } from './prng';
 
@@ -53,5 +53,43 @@ describe('generateMaze', () => {
     const lab1 = generateMaze(5, 5, makePRNG(42));
     const lab2 = generateMaze(5, 5, makePRNG(42));
     expect(JSON.stringify(lab1.cells)).toBe(JSON.stringify(lab2.cells));
+  });
+});
+
+describe('placeSpecialCells', () => {
+  it('sets arsenal, hospital, treasure positions', () => {
+    const lab = generateMaze(6, 6, makePRNG(10));
+    placeSpecialCells(lab, makePRNG(10));
+    expect(lab.arsenalPos).toBeDefined();
+    expect(lab.hospitalPos).toBeDefined();
+    expect(lab.treasurePos).toBeDefined();
+    expect(lab.exitCell).toBeDefined();
+  });
+
+  it('marks cells with correct types', () => {
+    const lab = generateMaze(6, 6, makePRNG(10));
+    placeSpecialCells(lab, makePRNG(10));
+    const { arsenalPos, hospitalPos, treasurePos } = lab;
+    expect(lab.cells[arsenalPos.y][arsenalPos.x].type).toBe('arsenal');
+    expect(lab.cells[hospitalPos.y][hospitalPos.x].type).toBe('hospital');
+    expect(lab.cells[treasurePos.y][treasurePos.x].type).toBe('treasure');
+  });
+
+  it('exit cell is on the perimeter', () => {
+    const lab = generateMaze(6, 6, makePRNG(10));
+    placeSpecialCells(lab, makePRNG(10));
+    const { x, y } = lab.exitCell;
+    const onPerimeter =
+      x === 0 || x === lab.width - 1 || y === 0 || y === lab.height - 1;
+    expect(onPerimeter).toBe(true);
+  });
+
+  it('all special positions are unique', () => {
+    const lab = generateMaze(6, 6, makePRNG(10));
+    placeSpecialCells(lab, makePRNG(10));
+    const positions = [lab.arsenalPos, lab.hospitalPos, lab.treasurePos, lab.exitCell]
+      .map(p => `${p.x},${p.y}`);
+    const unique = new Set(positions);
+    expect(unique.size).toBe(4);
   });
 });
