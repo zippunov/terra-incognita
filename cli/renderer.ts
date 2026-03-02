@@ -1,5 +1,5 @@
 import { GameState, Cell, Direction, CellType } from '../src/types';
-import { canMove } from '../src/labyrinth';
+import { Labyrinth } from '../src/labyrinth';
 
 // Horizontal wall between row (jy-1) and row jy at column x
 function hWallAt(cells: Cell[][], height: number, x: number, jy: number): boolean {
@@ -90,7 +90,7 @@ export function renderText(state: GameState, playerId: string): string {
 
   const dirs: Direction[] = ['N', 'S', 'E', 'W'];
   const exits = dirs
-    .filter(dir => canMove(lab, x, y, dir))
+    .filter(dir => (lab as Labyrinth).canMove(x, y, dir))
     .map(dir => dirLabel[dir])
     .join(', ');
 
