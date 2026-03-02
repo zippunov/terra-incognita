@@ -1,5 +1,5 @@
 import { Action, GameState } from './types';
-import { canMove, setWall, DELTA } from './labyrinth';
+import { Labyrinth, DELTA } from './labyrinth';
 import { applyLandingEffects, applyRiverDrift } from './effects';
 
 export function validateAction(state: GameState, playerId: string, action: Action): boolean {
@@ -11,7 +11,7 @@ export function validateAction(state: GameState, playerId: string, action: Actio
       return true;
 
     case 'move':
-      return canMove(state.labyrinth, player.pos.x, player.pos.y, action.direction);
+      return (state.labyrinth as Labyrinth).canMove(player.pos.x, player.pos.y, action.direction);
 
     case 'shoot':
       return player.health === 'healthy' && player.inventory.ammo > 0;
@@ -98,7 +98,7 @@ export function applyAction(state: GameState, playerId: string, action: Action):
       const nx = p.pos.x + ddx;
       const ny = p.pos.y + ddy;
       if (nx >= 0 && nx < s.labyrinth.width && ny >= 0 && ny < s.labyrinth.height) {
-        setWall(s.labyrinth, p.pos.x, p.pos.y, nx, ny, false);
+        (s.labyrinth as Labyrinth).setWall(p.pos.x, p.pos.y, nx, ny, false);
       }
       break;
     }
