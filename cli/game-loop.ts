@@ -1,5 +1,5 @@
 import * as readline from 'readline';
-import { GameState, Action, Direction } from '../src/model/types';
+import { GameStateData, Action, Direction } from '../src/model/types';
 import { applyAction, validateAction } from '../src/game-engine';
 import { renderGrid, renderText } from './renderer';
 import { parseCommand, HELP_TEXT } from './input';
@@ -34,7 +34,7 @@ function formatAction(action: Action): string {
 }
 
 async function promptAction(
-  state: GameState,
+  state: GameStateData,
   playerId: string,
   rl: readline.Interface
 ): Promise<Action | null> {
@@ -65,7 +65,7 @@ async function promptAction(
 }
 
 export async function runGameLoop(
-  initialState: GameState,
+  initialState: GameStateData,
   players: PlayerConfig[],
   displayMode: 'grid' | 'text',
   rl: readline.Interface

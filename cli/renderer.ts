@@ -1,4 +1,4 @@
-import { GameState, Direction, CellType, LabyrinthData } from '../src/model/types';
+import { GameStateData, Direction, CellType, LabyrinthData } from '../src/model/types';
 import { Labyrinth } from '../src/model/labyrinth';
 
 // Horizontal wall between row (jy-1) and row jy at column x
@@ -53,7 +53,7 @@ function cellContent(type: CellType): string {
   }
 }
 
-function statusBar(state: GameState, playerId: string): string {
+function statusBar(state: GameStateData, playerId: string): string {
   const player = state.players.find(p => p.id === playerId);
   if (!player) return '';
   const { health, inventory } = player;
@@ -63,7 +63,7 @@ function statusBar(state: GameState, playerId: string): string {
   return `${line1}\n${line2}`;
 }
 
-export function renderText(state: GameState, playerId: string): string {
+export function renderText(state: GameStateData, playerId: string): string {
   const player = state.players.find(p => p.id === playerId);
   if (!player) throw new Error(`Player '${playerId}' not found in game state`);
 
@@ -103,7 +103,7 @@ export function renderText(state: GameState, playerId: string): string {
   return lines.join('\n');
 }
 
-export function renderGrid(state: GameState, playerId: string): string {
+export function renderGrid(state: GameStateData, playerId: string): string {
   const player = state.players.find(p => p.id === playerId);
   if (!player) throw new Error(`Player '${playerId}' not found in game state`);
 
