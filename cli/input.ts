@@ -48,6 +48,4 @@ Commands:
   stab                 Stab players in same cell (costs 1 dagger)
   detonate <n|s|e|w>   Destroy adjacent wall (costs 1 explosive)
   skip                 Do nothing this turn
-  help                 Show this list
-  quit                 Exit the game
 `.trim();
