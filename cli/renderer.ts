@@ -16,12 +16,12 @@ function vWallAt(cells: Cell[][], width: number, jx: number, y: number): boolean
 }
 
 // 4-char horizontal segment
-function hSeg(cells: Cell[][], width: number, height: number, x: number, jy: number): string {
+function hSeg(cells: Cell[][], height: number, x: number, jy: number): string {
   return hWallAt(cells, height, x, jy) ? '────' : '    ';
 }
 
 // 1-char vertical segment
-function vSeg(cells: Cell[][], width: number, height: number, jx: number, y: number): string {
+function vSeg(cells: Cell[][], width: number, jx: number, y: number): string {
   return vWallAt(cells, width, jx, y) ? '│' : ' ';
 }
 
@@ -117,7 +117,7 @@ export function renderGrid(state: GameState, playerId: string): string {
     let topRow = '';
     for (let x = 0; x < width; x++) {
       topRow += junctionChar(cells, width, height, x, y);
-      topRow += hSeg(cells, width, height, x, y);
+      topRow += hSeg(cells, height, x, y);
     }
     topRow += junctionChar(cells, width, height, width, y);
     rows.push(topRow);
@@ -125,14 +125,14 @@ export function renderGrid(state: GameState, playerId: string): string {
     // Content row
     let contentRow = '';
     for (let x = 0; x < width; x++) {
-      contentRow += vSeg(cells, width, height, x, y);
+      contentRow += vSeg(cells, width, x, y);
       if (x === px && y === py) {
         contentRow += '[P] ';
       } else {
         contentRow += cellContent(cells[y][x].type);
       }
     }
-    contentRow += vSeg(cells, width, height, width, y);
+    contentRow += vSeg(cells, width, width, y);
     rows.push(contentRow);
   }
 
@@ -140,7 +140,7 @@ export function renderGrid(state: GameState, playerId: string): string {
   let bottomRow = '';
   for (let x = 0; x < width; x++) {
     bottomRow += junctionChar(cells, width, height, x, height);
-    bottomRow += hSeg(cells, width, height, x, height);
+    bottomRow += hSeg(cells, height, x, height);
   }
   bottomRow += junctionChar(cells, width, height, width, height);
   rows.push(bottomRow);
