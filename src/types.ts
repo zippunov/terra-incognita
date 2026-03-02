@@ -26,7 +26,7 @@ export interface WormholeGroup {
   cells: Array<{ x: number; y: number }>;
 }
 
-export interface Labyrinth {
+export interface LabyrinthData {
   width: number;
   height: number;
   cells: Cell[][];
@@ -58,7 +58,7 @@ export interface Player {
 export type GamePhase = 'setup' | 'playing' | 'finished';
 
 export interface GameState {
-  labyrinth: Labyrinth;
+  labyrinth: LabyrinthData;
   players: Player[];
   treasurePos: { x: number; y: number } | null;
   turn: number;
