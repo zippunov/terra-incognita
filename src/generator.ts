@@ -55,6 +55,7 @@ export function placeSpecialCells(lab: LabyrinthData, rng: PRNG): void {
   lab.exitCell = { x: exitCandidate.x, y: exitCandidate.y, wallSide: exitDir };
 }
 
+// Requires Labyrinth class (not just LabyrinthData) because it calls lab.canMove().
 export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void {
   const MIN_LEN = 2;
   const MAX_LEN = 6;
