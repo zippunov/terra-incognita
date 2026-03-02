@@ -52,6 +52,13 @@ describe('Labyrinth#setWall', () => {
     const lab = new Labyrinth(4, 4);
     expect(() => lab.setWall(0, 0, 2, 0, false)).toThrow();
   });
+
+  it('removes the wall on both sides of a vertical edge', () => {
+    const lab = new Labyrinth(4, 4);
+    lab.setWall(1, 1, 1, 2, false);
+    expect(lab.cells[1][1].walls.S).toBe(false);
+    expect(lab.cells[2][1].walls.N).toBe(false);
+  });
 });
 
 describe('Labyrinth#canMove', () => {
@@ -70,6 +77,12 @@ describe('Labyrinth#canMove', () => {
     const lab = new Labyrinth(4, 4);
     expect(lab.canMove(0, 0, 'N')).toBe(false);
     expect(lab.canMove(0, 0, 'W')).toBe(false);
+  });
+
+  it('returns false when moving out of bounds from the far edge', () => {
+    const lab = new Labyrinth(4, 4);
+    expect(lab.canMove(3, 3, 'S')).toBe(false);
+    expect(lab.canMove(3, 3, 'E')).toBe(false);
   });
 });
 
