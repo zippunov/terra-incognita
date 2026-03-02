@@ -1,5 +1,5 @@
 import * as readline from 'readline';
-import { GameState, Action, Direction } from '../src/types';
+import { GameState, Action, Direction } from '../src/model/types';
 import { applyAction, validateAction } from '../src/game-engine';
 import { renderGrid, renderText } from './renderer';
 import { parseCommand, HELP_TEXT } from './input';

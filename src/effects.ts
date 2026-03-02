@@ -1,4 +1,4 @@
-import { GameState, Player } from './types';
+import { GameState, Player } from './model/types';
 
 export function applyRiverDrift(state: GameState): GameState {
   let s = { ...state, players: [...state.players] };

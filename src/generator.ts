@@ -1,6 +1,6 @@
-import { LabyrinthData, Direction, River, WormholeGroup, GeneratorConfig } from './types';
+import { LabyrinthData, Direction, River, WormholeGroup, GeneratorConfig } from './model/types';
 import { PRNG, makePRNG } from './prng';
-import { Labyrinth, DELTA } from './labyrinth';
+import { Labyrinth, DELTA } from './model/labyrinth';
 
 function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);

@@ -1,5 +1,5 @@
-import { GameState, Player } from './types';
-import { Labyrinth } from './labyrinth';
+import { GameState, Player } from './model/types';
+import { Labyrinth } from './model/labyrinth';
 
 export function createGameState(labyrinth: Labyrinth): GameState {
   return {

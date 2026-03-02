@@ -1,7 +1,7 @@
 import { toJSON, fromJSON } from './serialization';
 import { createGameState, addPlayer } from './game-state';
 import { generateLabyrinth } from './generator';
-import { Labyrinth } from './labyrinth';
+import { Labyrinth } from './model/labyrinth';
 import { validateAction } from './game-engine';
 
 describe('serialization', () => {

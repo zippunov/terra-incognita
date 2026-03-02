@@ -1,4 +1,4 @@
-import { Labyrinth, opposite } from './labyrinth';
+import { Labyrinth, opposite } from './model/labyrinth';
 
 describe('opposite', () => {
   it('returns opposite direction', () => {

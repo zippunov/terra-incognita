@@ -1,5 +1,5 @@
 // cli/input.ts
-import { Action, Direction } from '../src/types';
+import { Action, Direction } from '../src/model/types';
 
 export type ParseResult =
   | { ok: true; action: Action }

@@ -1,8 +1,8 @@
 import { validateAction, applyAction } from './game-engine';
 import { createGameState, addPlayer } from './game-state';
 import { generateLabyrinth } from './generator';
-import { GameState } from './types';
-import { Labyrinth } from './labyrinth';
+import { GameState } from './model/types';
+import { Labyrinth } from './model/labyrinth';
 
 const lab = generateLabyrinth({
   width: 6, height: 6, riverCount: 0,

@@ -1,5 +1,5 @@
-import { Action, GameState } from './types';
-import { Labyrinth, DELTA } from './labyrinth';
+import { Action, GameState } from './model/types';
+import { Labyrinth, DELTA } from './model/labyrinth';
 import { applyLandingEffects, applyRiverDrift } from './effects';
 
 export function validateAction(state: GameState, playerId: string, action: Action): boolean {

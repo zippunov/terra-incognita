@@ -1,5 +1,5 @@
 import { applyLandingEffects, applyRiverDrift } from './effects';
-import { GameState, Player } from './types';
+import { GameState, Player } from './model/types';
 import { generateLabyrinth } from './generator';
 
 function makeState(overrides?: Partial<GameState>): GameState {

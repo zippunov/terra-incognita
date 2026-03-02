@@ -1,5 +1,5 @@
 // cli/ai.ts
-import { GameState, Action } from '../src/types';
+import { GameState, Action } from '../src/model/types';
 import { validateAction } from '../src/game-engine';
 
 function shuffle<T>(arr: ReadonlyArray<T>): T[] {

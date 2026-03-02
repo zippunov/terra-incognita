@@ -1,6 +1,6 @@
 import { generateMaze, placeSpecialCells, placeRivers, placeWormholes, generateLabyrinth } from './generator';
-import { GeneratorConfig } from './types';
-import { Labyrinth } from './labyrinth';
+import { GeneratorConfig } from './model/types';
+import { Labyrinth } from './model/labyrinth';
 import { makePRNG } from './prng';
 
 function bfsReachable(lab: Labyrinth, startX: number, startY: number): Set<string> {
