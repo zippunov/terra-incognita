@@ -1,7 +1,5 @@
-import { validateAction, applyAction } from './game-engine';
-import { createGameState, addPlayer } from './game-state';
+import { GameState } from './model/game-state';
 import { generateLabyrinth } from './generator';
-import { GameState } from './model/types';
 import { Labyrinth } from './model/labyrinth';
 
 const lab = generateLabyrinth({
@@ -10,9 +8,9 @@ const lab = generateLabyrinth({
 });
 
 function baseState(): GameState {
-  let s = createGameState(lab);
-  s = addPlayer(s, 'alice', { x: 2, y: 2 });
-  return { ...s, phase: 'playing' };
+  let s = new GameState(lab);
+  s = s.addPlayer('alice', { x: 2, y: 2 });
+  return GameState.from({ ...s, phase: 'playing' });
 }
 
 describe('validateAction', () => {
@@ -21,7 +19,7 @@ describe('validateAction', () => {
     const dirs = (['N', 'S', 'E', 'W'] as const);
     const openDir = dirs.find(d => !lab.getCell(2, 2).walls[d] && (d !== 'N' || 2 > 0));
     if (openDir) {
-      expect(validateAction(state, 'alice', { type: 'move', direction: openDir })).toBe(true);
+      expect(state.validateAction('alice', { type: 'move', direction: openDir })).toBe(true);
     }
   });
 
@@ -30,58 +28,59 @@ describe('validateAction', () => {
     const dirs = (['N', 'S', 'E', 'W'] as const);
     const blockedDir = dirs.find(d => lab.getCell(2, 2).walls[d]);
     if (blockedDir) {
-      expect(validateAction(state, 'alice', { type: 'move', direction: blockedDir })).toBe(false);
+      expect(state.validateAction('alice', { type: 'move', direction: blockedDir })).toBe(false);
     }
   });
 
   it('shoot requires ammo', () => {
     const state = baseState();
-    const noAmmo = { ...state, players: state.players.map(p =>
-      ({ ...p, inventory: { ...p.inventory, ammo: 0 } })) };
-    expect(validateAction(noAmmo, 'alice', { type: 'shoot', direction: 'N' })).toBe(false);
+    const noAmmo = GameState.from({ ...state, players: state.players.map(p =>
+      ({ ...p, inventory: { ...p.inventory, ammo: 0 } })) });
+    expect(noAmmo.validateAction('alice', { type: 'shoot', direction: 'N' })).toBe(false);
   });
 
   it('shoot is valid with ammo and not wounded', () => {
     const state = baseState();
-    expect(validateAction(state, 'alice', { type: 'shoot', direction: 'N' })).toBe(true);
+    expect(state.validateAction('alice', { type: 'shoot', direction: 'N' })).toBe(true);
   });
 
   it('wounded player cannot shoot', () => {
     const state = baseState();
-    const wounded = { ...state, players: state.players.map(p => ({ ...p, health: 'wounded' as const })) };
-    expect(validateAction(wounded, 'alice', { type: 'shoot', direction: 'N' })).toBe(false);
+    const wounded = GameState.from({ ...state, players: state.players.map(p =>
+      ({ ...p, health: 'wounded' as const })) });
+    expect(wounded.validateAction('alice', { type: 'shoot', direction: 'N' })).toBe(false);
   });
 
   it('detonate requires explosives', () => {
     const state = baseState();
-    const noExp = { ...state, players: state.players.map(p =>
-      ({ ...p, inventory: { ...p.inventory, explosives: 0 } })) };
-    expect(validateAction(noExp, 'alice', { type: 'detonate', direction: 'N' })).toBe(false);
+    const noExp = GameState.from({ ...state, players: state.players.map(p =>
+      ({ ...p, inventory: { ...p.inventory, explosives: 0 } })) });
+    expect(noExp.validateAction('alice', { type: 'detonate', direction: 'N' })).toBe(false);
   });
 
   it('skip is always valid', () => {
     const state = baseState();
-    expect(validateAction(state, 'alice', { type: 'skip' })).toBe(true);
+    expect(state.validateAction('alice', { type: 'skip' })).toBe(true);
   });
 
   it('stab requires daggers and not wounded', () => {
     const state = baseState();
-    const noDagger = { ...state, players: state.players.map(p =>
-      ({ ...p, inventory: { ...p.inventory, daggers: 0 } })) };
-    expect(validateAction(noDagger, 'alice', { type: 'stab' })).toBe(false);
-    expect(validateAction(state, 'alice', { type: 'stab' })).toBe(true);
+    const noDagger = GameState.from({ ...state, players: state.players.map(p =>
+      ({ ...p, inventory: { ...p.inventory, daggers: 0 } })) });
+    expect(noDagger.validateAction('alice', { type: 'stab' })).toBe(false);
+    expect(state.validateAction('alice', { type: 'stab' })).toBe(true);
   });
 });
 
 describe('applyAction', () => {
   it('throws for unknown player', () => {
     const state = baseState();
-    expect(() => applyAction(state, 'nobody', { type: 'skip' })).toThrow();
+    expect(() => state.applyAction('nobody', { type: 'skip' })).toThrow();
   });
 
   it('skip returns new state with turn incremented', () => {
     const state = baseState();
-    const s2 = applyAction(state, 'alice', { type: 'skip' });
+    const s2 = state.applyAction('alice', { type: 'skip' });
     expect(s2.turn).toBe(state.turn + 1);
   });
 
@@ -90,7 +89,7 @@ describe('applyAction', () => {
     const dirs = (['N', 'S', 'E', 'W'] as const);
     const openDir = dirs.find(d => !lab.getCell(2, 2).walls[d]);
     if (openDir) {
-      const s2 = applyAction(state, 'alice', { type: 'move', direction: openDir });
+      const s2 = state.applyAction('alice', { type: 'move', direction: openDir });
       const p2 = s2.players.find(p => p.id === 'alice')!;
       expect(p2.pos).not.toEqual({ x: 2, y: 2 });
     }
@@ -101,19 +100,19 @@ describe('applyAction', () => {
     const dirs = (['N', 'S', 'E', 'W'] as const);
     const blockedDir = dirs.find(d => lab.getCell(2, 2).walls[d]);
     if (blockedDir) {
-      expect(() => applyAction(state, 'alice', { type: 'move', direction: blockedDir })).toThrow();
+      expect(() => state.applyAction('alice', { type: 'move', direction: blockedDir })).toThrow();
     }
   });
 
   it('shoot wounds a player in line of sight', () => {
     const state = baseState();
-    let s = addPlayer(state, 'bob', { x: 2, y: 1 }); // north of alice
-    s = { ...s, phase: 'playing' };
+    let s = state.addPlayer('bob', { x: 2, y: 1 }); // north of alice
+    s = GameState.from({ ...s, phase: 'playing' });
     // Force wall open between alice (2,2) and bob (2,1)
     const labClone = Labyrinth.from(JSON.parse(JSON.stringify(s.labyrinth)));
     labClone.setWall(2, 2, 2, 1, false);
-    s = { ...s, labyrinth: labClone };
-    const s2 = applyAction(s, 'alice', { type: 'shoot', direction: 'N' });
+    s = GameState.from({ ...s, labyrinth: labClone });
+    const s2 = s.applyAction('alice', { type: 'shoot', direction: 'N' });
     const bob = s2.players.find(p => p.id === 'bob')!;
     expect(bob.health).toBe('wounded');
     const alice = s2.players.find(p => p.id === 'alice')!;
@@ -122,11 +121,10 @@ describe('applyAction', () => {
 
   it('detonate removes wall between cells', () => {
     const state = baseState();
-    // Force wall to be present N of alice (2,2)
     const labClone = Labyrinth.from(JSON.parse(JSON.stringify(state.labyrinth)));
     labClone.setWall(2, 2, 2, 1, true);
-    const wallState = { ...state, labyrinth: labClone };
-    const s2 = applyAction(wallState, 'alice', { type: 'detonate', direction: 'N' });
+    const wallState = GameState.from({ ...state, labyrinth: labClone });
+    const s2 = wallState.applyAction('alice', { type: 'detonate', direction: 'N' });
     expect(s2.labyrinth.getCell(2, 2).walls.N).toBe(false);
     expect(s2.labyrinth.getCell(2, 1).walls.S).toBe(false);
     const alice = s2.players.find(p => p.id === 'alice')!;
@@ -136,19 +134,19 @@ describe('applyAction', () => {
   it('does not mutate original state', () => {
     const state = baseState();
     const original = JSON.stringify(state);
-    applyAction(state, 'alice', { type: 'skip' });
+    state.applyAction('alice', { type: 'skip' });
     expect(JSON.stringify(state)).toBe(original);
   });
 
   it('win condition: treasure carrier at exit finishes the game', () => {
     const state = baseState();
     const { exitCell } = state.labyrinth;
-    const winState: GameState = {
+    const winState = GameState.from({
       ...state,
       treasurePos: null,
       players: [{ ...state.players[0], pos: { ...exitCell }, carryingTreasure: true }],
-    };
-    const s2 = applyAction(winState, 'alice', { type: 'skip' });
+    });
+    const s2 = winState.applyAction('alice', { type: 'skip' });
     expect(s2.phase).toBe('finished');
     expect(s2.winner).toBe('alice');
   });
