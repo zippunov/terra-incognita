@@ -5,12 +5,11 @@ import { generateLabyrinth } from '../src';
 import { labyrinthToSVG } from '../src/visualize';
 
 const CONFIG = {
-  width: 12,
-  height: 12,
-  riverCount: 3,
-  wormholeGroupCount: 2,
+  width: 5,
+  height: 5,
+  riverCount: 1,
+  wormholeGroupCount: 1,
   wormholesPerGroup: 2,
-  seed: 42,
 };
 
 const lab = generateLabyrinth(CONFIG);
