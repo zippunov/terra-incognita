@@ -1,4 +1,5 @@
 import { GameState } from './types';
+import { Labyrinth } from './labyrinth';
 
 export function toJSON(state: GameState): string {
   return JSON.stringify(state);
@@ -14,5 +15,7 @@ export function fromJSON(json: string): GameState {
   if (typeof parsed !== 'object' || parsed === null || !('labyrinth' in parsed)) {
     throw new Error('Invalid GameState JSON: missing labyrinth');
   }
-  return parsed as GameState;
+  const state = parsed as GameState;
+  state.labyrinth = Labyrinth.from(state.labyrinth);
+  return state;
 }

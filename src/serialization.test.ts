@@ -1,6 +1,8 @@
 import { toJSON, fromJSON } from './serialization';
 import { createGameState, addPlayer } from './game-state';
 import { generateLabyrinth } from './generator';
+import { Labyrinth } from './labyrinth';
+import { validateAction } from './game-engine';
 
 describe('serialization', () => {
   const lab = generateLabyrinth({
@@ -24,5 +26,14 @@ describe('serialization', () => {
   it('fromJSON throws on invalid input', () => {
     expect(() => fromJSON('not json')).toThrow();
     expect(() => fromJSON('{}')).toThrow();
+  });
+
+  it('fromJSON restores a Labyrinth class instance with callable methods', () => {
+    let state = createGameState(lab);
+    state = addPlayer(state, 'alice', { x: 1, y: 1 });
+    const json = toJSON(state);
+    const restored = fromJSON(json);
+    expect(restored.labyrinth).toBeInstanceOf(Labyrinth);
+    expect(() => validateAction(restored, 'alice', { type: 'skip' })).not.toThrow();
   });
 });
