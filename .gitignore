@@ -2,3 +2,5 @@
 node_modules/
 dist/
 labyrinth.svg
+*.code-workspace
+.DS_Store
