@@ -2,14 +2,14 @@ import { GameState, Cell, Direction, CellType } from '../src/types';
 import { canMove } from '../src/labyrinth';
 
 // Horizontal wall between row (jy-1) and row jy at column x
-function hWallAt(cells: Cell[][], width: number, height: number, x: number, jy: number): boolean {
+function hWallAt(cells: Cell[][], height: number, x: number, jy: number): boolean {
   if (jy === 0) return cells[0][x].walls.N;
   if (jy === height) return cells[height - 1][x].walls.S;
   return cells[jy][x].walls.N;
 }
 
 // Vertical wall between col (jx-1) and col jx at row y
-function vWallAt(cells: Cell[][], width: number, height: number, jx: number, y: number): boolean {
+function vWallAt(cells: Cell[][], width: number, jx: number, y: number): boolean {
   if (jx === 0) return cells[y][0].walls.W;
   if (jx === width) return cells[y][width - 1].walls.E;
   return cells[y][jx].walls.W;
@@ -17,20 +17,20 @@ function vWallAt(cells: Cell[][], width: number, height: number, jx: number, y: 
 
 // 4-char horizontal segment
 function hSeg(cells: Cell[][], width: number, height: number, x: number, jy: number): string {
-  return hWallAt(cells, width, height, x, jy) ? '────' : '    ';
+  return hWallAt(cells, height, x, jy) ? '────' : '    ';
 }
 
 // 1-char vertical segment
 function vSeg(cells: Cell[][], width: number, height: number, jx: number, y: number): string {
-  return vWallAt(cells, width, height, jx, y) ? '│' : ' ';
+  return vWallAt(cells, width, jx, y) ? '│' : ' ';
 }
 
 // Junction character at grid point (jx, jy)
 function junctionChar(cells: Cell[][], width: number, height: number, jx: number, jy: number): string {
-  const N = jy > 0 && vWallAt(cells, width, height, jx, jy - 1);
-  const S = jy < height && vWallAt(cells, width, height, jx, jy);
-  const W = jx > 0 && hWallAt(cells, width, height, jx - 1, jy);
-  const E = jx < width && hWallAt(cells, width, height, jx, jy);
+  const N = jy > 0 && vWallAt(cells, width, jx, jy - 1);
+  const S = jy < height && vWallAt(cells, width, jx, jy);
+  const W = jx > 0 && hWallAt(cells, height, jx - 1, jy);
+  const E = jx < width && hWallAt(cells, height, jx, jy);
 
   const key = `${N ? 1 : 0}${S ? 1 : 0}${E ? 1 : 0}${W ? 1 : 0}`; // NSEW bits
   const map: Record<string, string> = {
