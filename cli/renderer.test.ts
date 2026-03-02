@@ -1,13 +1,13 @@
 // cli/renderer.test.ts
 import { renderGrid, renderText } from './renderer';
 import { generateLabyrinth } from '../src/generator';
-import { createGameState, addPlayer } from '../src/game-state';
+import { GameState } from '../src/model/game-state';
 
 function makeState() {
   const lab = generateLabyrinth({ width: 4, height: 4, riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 42 });
-  let state = createGameState(lab);
-  state = addPlayer(state, 'p1', { x: 0, y: 0 });
-  state = { ...state, phase: 'playing' };
+  let state = new GameState(lab);
+  state = state.addPlayer('p1', { x: 0, y: 0 });
+  state = GameState.from({ ...state, phase: 'playing' });
   return state;
 }
 
@@ -55,10 +55,10 @@ describe('renderGrid', () => {
 
   it('does not contain other player markers', () => {
     const lab = generateLabyrinth({ width: 4, height: 4, riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 42 });
-    let state = createGameState(lab);
-    state = addPlayer(state, 'p1', { x: 0, y: 0 });
-    state = addPlayer(state, 'p2', { x: 2, y: 2 });
-    state = { ...state, phase: 'playing' };
+    let state = new GameState(lab);
+    state = state.addPlayer('p1', { x: 0, y: 0 });
+    state = state.addPlayer('p2', { x: 2, y: 2 });
+    state = GameState.from({ ...state, phase: 'playing' });
     const out = renderGrid(state, 'p1');
     // Only [P] appears once (for current player), p2 is not shown
     expect(out.split('[P]').length - 1).toBe(1);
