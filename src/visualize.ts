@@ -1,5 +1,6 @@
 // src/visualize.ts
-import { Labyrinth, CellType, Direction } from './types';
+import { CellType, Direction } from './types';
+import { Labyrinth } from './labyrinth';
 
 const CELL_SIZE = 64;
 const WALL_COLOR = '#2d1b0e';
