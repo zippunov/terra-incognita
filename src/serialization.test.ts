@@ -34,6 +34,6 @@ describe('serialization', () => {
     const json = toJSON(state);
     const restored = fromJSON(json);
     expect(restored.labyrinth).toBeInstanceOf(Labyrinth);
-    expect(() => validateAction(restored, 'alice', { type: 'skip' })).not.toThrow();
+    expect(() => validateAction(restored, 'alice', { type: 'move', direction: 'N' })).not.toThrow();
   });
 });
