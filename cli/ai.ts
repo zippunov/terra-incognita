@@ -11,7 +11,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-const ALL_ACTIONS: Action[] = [
+const ALL_ACTIONS: ReadonlyArray<Action> = [
   { type: 'move', direction: 'N' },
   { type: 'move', direction: 'S' },
   { type: 'move', direction: 'E' },
