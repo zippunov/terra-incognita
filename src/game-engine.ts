@@ -35,6 +35,7 @@ export function applyAction(state: GameState, playerId: string, action: Action):
   }
 
   let s: GameState = JSON.parse(JSON.stringify(state)); // deep clone
+  s = { ...s, labyrinth: Labyrinth.from(s.labyrinth) }; // restore class instance
   let p = s.players.find(p => p.id === playerId)!;
 
   switch (action.type) {
