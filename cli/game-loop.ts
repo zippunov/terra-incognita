@@ -75,38 +75,49 @@ export async function runGameLoop(
   }
   let state = initialState;
 
-  while (state.phase !== 'finished') {
-    const livingPlayers = players.filter(p =>
-      state.players.find(sp => sp.id === p.id)?.isAlive
-    );
+  let nextPlayerIdx = 0; // tracks position in original players array
 
-    if (livingPlayers.length === 0) {
-      console.log('\nEveryone died. Game over.');
-      break;
+  while (state.phase !== 'finished') {
+    // Find next alive player starting from nextPlayerIdx
+    let found = false;
+    for (let attempt = 0; attempt < players.length; attempt++) {
+      const candidateIdx = (nextPlayerIdx + attempt) % players.length;
+      const sp = state.players.find(p => p.id === players[candidateIdx].id);
+      if (sp?.isAlive) {
+        const current = players[candidateIdx];
+        nextPlayerIdx = (candidateIdx + 1) % players.length;
+        found = true;
+
+        // render
+        console.clear();
+        const view = displayMode === 'grid'
+          ? renderGrid(state, current.id)
+          : renderText(state, current.id);
+        console.log(view);
+
+        // AI or human turn
+        if (current.isAI) {
+          const action = pickAction(state, current.id);
+          console.log(`\n${current.id} (AI) plays: ${formatAction(action)}`);
+          await sleep(1000);
+          state = applyAction(state, current.id, action);
+        } else {
+          const action = await promptAction(state, current.id, rl);
+          if (action === null) {
+            console.log('Goodbye!');
+            rl.close();
+            return;
+          }
+          state = applyAction(state, current.id, action);
+        }
+
+        break;
+      }
     }
 
-    const turnIndex = state.turn % livingPlayers.length;
-    const current = livingPlayers[turnIndex];
-
-    console.clear();
-    const view = displayMode === 'grid'
-      ? renderGrid(state, current.id)
-      : renderText(state, current.id);
-    console.log(view);
-
-    if (current.isAI) {
-      const action = pickAction(state, current.id);
-      console.log(`\n${current.id} (AI) plays: ${formatAction(action)}`);
-      await sleep(1000);
-      state = applyAction(state, current.id, action);
-    } else {
-      const action = await promptAction(state, current.id, rl);
-      if (action === null) {
-        console.log('Goodbye!');
-        rl.close();
-        return;
-      }
-      state = applyAction(state, current.id, action);
+    if (!found) {
+      console.log('\nEveryone died. Game over.');
+      break;
     }
   }
 

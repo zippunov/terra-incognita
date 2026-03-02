@@ -46,6 +46,7 @@ function cellContent(type: CellType): string {
   switch (type) {
     case 'arsenal':  return ' A  ';
     case 'hospital': return ' H  ';
+    case 'exit':     return ' X  ';
     case 'river':    return ' ~~ ';
     case 'wormhole': return ' ◎  ';
     default:         return '    ';
@@ -147,7 +148,7 @@ export function renderGrid(state: GameState, playerId: string): string {
 
   // Legend
   rows.push('');
-  rows.push('Legend: A=Arsenal  H=Hospital  ~~=River  ◎=Wormhole');
+  rows.push('Legend: A=Arsenal  H=Hospital  X=Exit  ~~=River  ◎=Wormhole');
 
   const grid = rows.join('\n');
   return `${statusBar(state, playerId)}\n${grid}`;
