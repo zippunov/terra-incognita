@@ -1,6 +1,6 @@
 // cli/ai.ts
-import { GameStateData, Action } from '../src/model/types';
-import { validateAction } from '../src/game-engine';
+import { Action } from '../src/model/types';
+import { GameState } from '../src/model/game-state';
 
 function shuffle<T>(arr: ReadonlyArray<T>): T[] {
   const a = [...arr];
@@ -28,9 +28,9 @@ const ALL_ACTIONS: ReadonlyArray<Action> = [
   { type: 'skip' },
 ];
 
-export function pickAction(state: GameStateData, playerId: string): Action {
+export function pickAction(state: GameState, playerId: string): Action {
   for (const action of shuffle(ALL_ACTIONS)) {
-    if (validateAction(state, playerId, action)) return action;
+    if (state.validateAction(playerId, action)) return action;
   }
   return { type: 'skip' };
 }

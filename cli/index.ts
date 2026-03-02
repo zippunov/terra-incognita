@@ -1,6 +1,6 @@
 import * as readline from 'readline';
 import { generateLabyrinth } from '../src/generator';
-import { createGameState, addPlayer } from '../src/game-state';
+import { GameState } from '../src/model/game-state';
 import { runGameLoop, PlayerConfig } from './game-loop';
 
 function question(rl: readline.Interface, prompt: string): Promise<string> {
@@ -43,7 +43,7 @@ export async function start(): Promise<void> {
     seed,
   });
 
-  let state = createGameState(lab);
+  let state = new GameState(lab);
 
   const startPositions = [
     { x: 0, y: 0 },
@@ -52,9 +52,9 @@ export async function start(): Promise<void> {
     { x: 0, y: size - 1 },
   ];
   for (let i = 0; i < playerConfigs.length; i++) {
-    state = addPlayer(state, playerConfigs[i].id, startPositions[i % startPositions.length]);
+    state = state.addPlayer(playerConfigs[i].id, startPositions[i % startPositions.length]);
   }
-  state = { ...state, phase: 'playing' };
+  state = GameState.from({ ...state, phase: 'playing' });
 
   await runGameLoop(state, playerConfigs, displayMode, rl);
 }

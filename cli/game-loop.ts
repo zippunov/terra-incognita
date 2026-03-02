@@ -1,6 +1,6 @@
 import * as readline from 'readline';
-import { GameStateData, Action, Direction } from '../src/model/types';
-import { applyAction, validateAction } from '../src/game-engine';
+import { Action, Direction } from '../src/model/types';
+import { GameState } from '../src/model/game-state';
 import { renderGrid, renderText } from './renderer';
 import { parseCommand, HELP_TEXT } from './input';
 import { pickAction } from './ai';
@@ -34,7 +34,7 @@ function formatAction(action: Action): string {
 }
 
 async function promptAction(
-  state: GameStateData,
+  state: GameState,
   playerId: string,
   rl: readline.Interface
 ): Promise<Action | null> {
@@ -55,7 +55,7 @@ async function promptAction(
       continue;
     }
 
-    if (!validateAction(state, playerId, result.action)) {
+    if (!state.validateAction(playerId, result.action)) {
       console.log(`Can't do that right now.`);
       continue;
     }
@@ -65,7 +65,7 @@ async function promptAction(
 }
 
 export async function runGameLoop(
-  initialState: GameStateData,
+  initialState: GameState,
   players: PlayerConfig[],
   displayMode: 'grid' | 'text',
   rl: readline.Interface
@@ -100,7 +100,7 @@ export async function runGameLoop(
           const action = pickAction(state, current.id);
           console.log(`\n${current.id} (AI) plays: ${formatAction(action)}`);
           await sleep(1000);
-          state = applyAction(state, current.id, action);
+          state = state.applyAction(current.id, action);
         } else {
           const action = await promptAction(state, current.id, rl);
           if (action === null) {
@@ -108,7 +108,7 @@ export async function runGameLoop(
             rl.close();
             return;
           }
-          state = applyAction(state, current.id, action);
+          state = state.applyAction(current.id, action);
         }
 
         break;

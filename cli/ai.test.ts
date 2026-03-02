@@ -1,29 +1,28 @@
 // cli/ai.test.ts
 import { pickAction } from './ai';
 import { generateLabyrinth } from '../src/generator';
-import { createGameState, addPlayer } from '../src/game-state';
-import { validateAction } from '../src/game-engine';
+import { GameState } from '../src/model/game-state';
 
 function makeState(seed = 1) {
   const lab = generateLabyrinth({ width: 5, height: 5, riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed });
-  let state = createGameState(lab);
-  state = addPlayer(state, 'ai', { x: 2, y: 2 });
-  return { ...state, phase: 'playing' as const };
+  let state = new GameState(lab);
+  state = state.addPlayer('ai', { x: 2, y: 2 });
+  return GameState.from({ ...state, phase: 'playing' as const });
 }
 
 describe('pickAction', () => {
   it('returns a valid action', () => {
     const state = makeState();
     const action = pickAction(state, 'ai');
-    expect(validateAction(state, 'ai', action)).toBe(true);
+    expect(state.validateAction('ai', action)).toBe(true);
   });
 
   it('returns skip for a dead player', () => {
     const state = makeState();
-    const dead = {
+    const dead = GameState.from({
       ...state,
       players: state.players.map(p => ({ ...p, isAlive: false })),
-    };
+    });
     const action = pickAction(dead, 'ai');
     expect(action).toEqual({ type: 'skip' });
   });
