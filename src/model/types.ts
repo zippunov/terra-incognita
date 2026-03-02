@@ -68,6 +68,8 @@ export interface GameStateData {
   turn: number;
   phase: GamePhase;
   winner: string | null;
+  applyRiverDrift(): GameStateData;
+  applyLandingEffects(player: Player): GameStateData;
 }
 
 export type Action =
