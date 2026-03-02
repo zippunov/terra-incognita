@@ -13,10 +13,10 @@ export async function start(): Promise<void> {
   console.log('\nTerra Incognita\n───────────────');
 
   const widthStr = await question(rl, 'Grid size (default 7): ');
-  const size = parseInt(widthStr) || 7;
+  const size = Math.max(4, parseInt(widthStr, 10) || 7);
 
   const numPlayersStr = await question(rl, 'Number of players (1-4, default 2): ');
-  const numPlayers = Math.min(4, Math.max(1, parseInt(numPlayersStr) || 2));
+  const numPlayers = Math.min(4, Math.max(1, parseInt(numPlayersStr, 10) || 2));
 
   const playerConfigs: PlayerConfig[] = [];
   for (let i = 0; i < numPlayers; i++) {
@@ -31,7 +31,8 @@ export async function start(): Promise<void> {
   const displayMode: 'grid' | 'text' = displayStr === 'text' ? 'text' : 'grid';
 
   const seedStr = (await question(rl, 'Seed (optional, press Enter to skip): ')).trim();
-  const seed = seedStr ? parseInt(seedStr) : undefined;
+  const parsed = parseInt(seedStr, 10);
+  const seed = (!seedStr || isNaN(parsed)) ? undefined : parsed;
 
   const lab = generateLabyrinth({
     width: size,
