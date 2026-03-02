@@ -70,6 +70,9 @@ export async function runGameLoop(
   displayMode: 'grid' | 'text',
   rl: readline.Interface
 ): Promise<void> {
+  if (initialState.phase !== 'playing') {
+    throw new Error(`runGameLoop expects phase 'playing', got '${initialState.phase}'`);
+  }
   let state = initialState;
 
   while (state.phase !== 'finished') {
