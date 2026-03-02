@@ -35,7 +35,7 @@ function dirBetween(x1: number, y1: number, x2: number, y2: number): Direction {
 export class Labyrinth implements LabyrinthData {
   width: number;
   height: number;
-  cells: Cell[][];
+  private cells: Cell[][];
   rivers: River[];
   wormholeGroups: WormholeGroup[];
   exitCell: { x: number; y: number; wallSide: Direction };
@@ -88,6 +88,14 @@ export class Labyrinth implements LabyrinthData {
     const nx = x + dx;
     const ny = y + dy;
     return nx >= 0 && nx < this.width && ny >= 0 && ny < this.height;
+  }
+
+  listCells(): Cell[] {
+    const result: Cell[] = [];
+    for (let y = 0; y < this.height; y++)
+      for (let x = 0; x < this.width; x++)
+        result.push(this.cells[y][x]);
+    return result;
   }
 
   // Returns all geometrically adjacent in-bounds cells (ignores walls).

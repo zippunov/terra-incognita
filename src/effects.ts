@@ -41,7 +41,7 @@ function updatePlayer(state: GameState, updated: Player): GameState {
 
 export function applyLandingEffects(state: GameState, player: Player): GameState {
   const { x, y } = player.pos;
-  const cell = state.labyrinth.cells[y][x];
+  const cell = state.labyrinth.getCell(x, y);
 
   let s = { ...state };
   let p = { ...player };
@@ -72,7 +72,7 @@ export function applyLandingEffects(state: GameState, player: Player): GameState
       p = { ...p, pos: { ...dest } };
       s = updatePlayer(s, p);
       // Recurse to apply effects at destination (non-wormhole cells only to avoid loops)
-      const destCell = s.labyrinth.cells[dest.y][dest.x];
+      const destCell = s.labyrinth.getCell(dest.x, dest.y);
       if (destCell.type !== 'wormhole') {
         s = applyLandingEffects(s, p);
       }

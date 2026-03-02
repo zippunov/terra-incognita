@@ -116,7 +116,7 @@ export function labyrinthToSVG(lab: Labyrinth): string {
 
   for (let y = 0; y < lab.height; y++) {
     for (let x = 0; x < lab.width; x++) {
-      const cell = lab.cells[y][x];
+      const cell = lab.getCell(x, y);
       parts.push(renderCellBackground(x, y, cell.type));
       parts.push(renderCellIcon(x, y, cell.type));
       parts.push(renderWalls(x, y, cell.walls));

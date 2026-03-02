@@ -29,13 +29,17 @@ export interface WormholeGroup {
 export interface LabyrinthData {
   width: number;
   height: number;
-  cells: Cell[][];
   rivers: River[];
   wormholeGroups: WormholeGroup[];
   exitCell: { x: number; y: number; wallSide: Direction };
   treasurePos: { x: number; y: number };
   arsenalPos: { x: number; y: number };
   hospitalPos: { x: number; y: number };
+  getCell(x: number, y: number): Cell;
+  setWall(x1: number, y1: number, x2: number, y2: number, value: boolean): void;
+  canMove(x: number, y: number, dir: Direction): boolean;
+  neighbors(x: number, y: number): Array<{ x: number; y: number; dir: Direction }>;
+  listCells(): Cell[];
 }
 
 export type Health = 'healthy' | 'wounded';

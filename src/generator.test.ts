@@ -11,7 +11,7 @@ function bfsReachable(lab: Labyrinth, startX: number, startY: number): Set<strin
     const key = `${x},${y}`;
     if (visited.has(key)) continue;
     visited.add(key);
-    const cell = lab.cells[y][x];
+    const cell = lab.getCell(x, y);
     if (!cell.walls.N && y > 0) queue.push({ x, y: y - 1 });
     if (!cell.walls.S && y < lab.height - 1) queue.push({ x, y: y + 1 });
     if (!cell.walls.E && x < lab.width - 1) queue.push({ x: x + 1, y });
@@ -25,8 +25,8 @@ describe('generateMaze', () => {
     const lab = generateMaze(6, 5, makePRNG(1));
     expect(lab.width).toBe(6);
     expect(lab.height).toBe(5);
-    expect(lab.cells.length).toBe(5);
-    expect(lab.cells[0].length).toBe(6);
+    expect(lab.height).toBe(5);
+    expect(lab.width).toBe(6);
   });
 
   it('every cell is reachable from (0,0)', () => {
@@ -42,7 +42,7 @@ describe('generateMaze', () => {
     let openWalls = 0;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const cell = lab.cells[y][x];
+        const cell = lab.getCell(x, y);
         if (!cell.walls.E && x + 1 < width) openWalls++;
         if (!cell.walls.S && y + 1 < height) openWalls++;
       }
@@ -53,7 +53,7 @@ describe('generateMaze', () => {
   it('is reproducible with the same seed', () => {
     const lab1 = generateMaze(5, 5, makePRNG(42));
     const lab2 = generateMaze(5, 5, makePRNG(42));
-    expect(JSON.stringify(lab1.cells)).toBe(JSON.stringify(lab2.cells));
+    expect(JSON.stringify(lab1)).toBe(JSON.stringify(lab2));
   });
 });
 
@@ -71,9 +71,9 @@ describe('placeSpecialCells', () => {
     const lab = generateMaze(6, 6, makePRNG(10));
     placeSpecialCells(lab, makePRNG(10));
     const { arsenalPos, hospitalPos, treasurePos } = lab;
-    expect(lab.cells[arsenalPos.y][arsenalPos.x].type).toBe('arsenal');
-    expect(lab.cells[hospitalPos.y][hospitalPos.x].type).toBe('hospital');
-    expect(lab.cells[treasurePos.y][treasurePos.x].type).toBe('treasure');
+    expect(lab.getCell(arsenalPos.x, arsenalPos.y).type).toBe('arsenal');
+    expect(lab.getCell(hospitalPos.x, hospitalPos.y).type).toBe('hospital');
+    expect(lab.getCell(treasurePos.x, treasurePos.y).type).toBe('treasure');
   });
 
   it('exit cell is on the perimeter', () => {
@@ -134,7 +134,7 @@ describe('placeRivers', () => {
     placeRivers(lab, 2, makePRNG(20));
     for (const river of lab.rivers) {
       for (const pos of river.cells) {
-        expect(lab.cells[pos.y][pos.x].type).toBe('river');
+        expect(lab.getCell(pos.x, pos.y).type).toBe('river');
       }
     }
   });
@@ -167,7 +167,7 @@ describe('placeWormholes', () => {
     placeWormholes(lab, 2, 3, makePRNG(30));
     for (const group of lab.wormholeGroups) {
       for (const pos of group.cells) {
-        expect(lab.cells[pos.y][pos.x].type).toBe('wormhole');
+        expect(lab.getCell(pos.x, pos.y).type).toBe('wormhole');
       }
     }
   });
@@ -208,7 +208,7 @@ describe('generateLabyrinth', () => {
       const key = `${x},${y}`;
       if (visited.has(key)) continue;
       visited.add(key);
-      const cell = lab.cells[y][x];
+      const cell = lab.getCell(x, y);
       if (!cell.walls.N && y > 0) queue.push({ x, y: y - 1 });
       if (!cell.walls.S && y < lab.height - 1) queue.push({ x, y: y + 1 });
       if (!cell.walls.E && x < lab.width - 1) queue.push({ x: x + 1, y });

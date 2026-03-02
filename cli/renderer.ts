@@ -1,36 +1,36 @@
-import { GameState, Cell, Direction, CellType } from '../src/types';
+import { GameState, Direction, CellType, LabyrinthData } from '../src/types';
 import { Labyrinth } from '../src/labyrinth';
 
 // Horizontal wall between row (jy-1) and row jy at column x
-function hWallAt(cells: Cell[][], height: number, x: number, jy: number): boolean {
-  if (jy === 0) return cells[0][x].walls.N;
-  if (jy === height) return cells[height - 1][x].walls.S;
-  return cells[jy][x].walls.N;
+function hWallAt(lab: LabyrinthData, x: number, jy: number): boolean {
+  if (jy === 0) return lab.getCell(x, 0).walls.N;
+  if (jy === lab.height) return lab.getCell(x, lab.height - 1).walls.S;
+  return lab.getCell(x, jy).walls.N;
 }
 
 // Vertical wall between col (jx-1) and col jx at row y
-function vWallAt(cells: Cell[][], width: number, jx: number, y: number): boolean {
-  if (jx === 0) return cells[y][0].walls.W;
-  if (jx === width) return cells[y][width - 1].walls.E;
-  return cells[y][jx].walls.W;
+function vWallAt(lab: LabyrinthData, jx: number, y: number): boolean {
+  if (jx === 0) return lab.getCell(0, y).walls.W;
+  if (jx === lab.width) return lab.getCell(lab.width - 1, y).walls.E;
+  return lab.getCell(jx, y).walls.W;
 }
 
 // 4-char horizontal segment
-function hSeg(cells: Cell[][], height: number, x: number, jy: number): string {
-  return hWallAt(cells, height, x, jy) ? '────' : '    ';
+function hSeg(lab: LabyrinthData, x: number, jy: number): string {
+  return hWallAt(lab, x, jy) ? '────' : '    ';
 }
 
 // 1-char vertical segment
-function vSeg(cells: Cell[][], width: number, jx: number, y: number): string {
-  return vWallAt(cells, width, jx, y) ? '│' : ' ';
+function vSeg(lab: LabyrinthData, jx: number, y: number): string {
+  return vWallAt(lab, jx, y) ? '│' : ' ';
 }
 
 // Junction character at grid point (jx, jy)
-function junctionChar(cells: Cell[][], width: number, height: number, jx: number, jy: number): string {
-  const N = jy > 0 && vWallAt(cells, width, jx, jy - 1);
-  const S = jy < height && vWallAt(cells, width, jx, jy);
-  const W = jx > 0 && hWallAt(cells, height, jx - 1, jy);
-  const E = jx < width && hWallAt(cells, height, jx, jy);
+function junctionChar(lab: LabyrinthData, jx: number, jy: number): string {
+  const N = jy > 0 && vWallAt(lab, jx, jy - 1);
+  const S = jy < lab.height && vWallAt(lab, jx, jy);
+  const W = jx > 0 && hWallAt(lab, jx - 1, jy);
+  const E = jx < lab.width && hWallAt(lab, jx, jy);
 
   const key = `${N ? 1 : 0}${S ? 1 : 0}${E ? 1 : 0}${W ? 1 : 0}`; // NSEW bits
   const map: Record<string, string> = {
@@ -69,7 +69,7 @@ export function renderText(state: GameState, playerId: string): string {
 
   const lab = state.labyrinth;
   const { x, y } = player.pos;
-  const cell = lab.cells[y][x];
+  const cell = lab.getCell(x, y);
 
   const cellTypeLabel: Record<CellType, string> = {
     empty:    'an empty cell',
@@ -108,7 +108,7 @@ export function renderGrid(state: GameState, playerId: string): string {
   if (!player) throw new Error(`Player '${playerId}' not found in game state`);
 
   const lab = state.labyrinth;
-  const { cells, width, height } = lab;
+  const { width, height } = lab;
   const { x: px, y: py } = player.pos;
 
   const rows: string[] = [];
@@ -117,33 +117,33 @@ export function renderGrid(state: GameState, playerId: string): string {
     // Top wall row
     let topRow = '';
     for (let x = 0; x < width; x++) {
-      topRow += junctionChar(cells, width, height, x, y);
-      topRow += hSeg(cells, height, x, y);
+      topRow += junctionChar(lab, x, y);
+      topRow += hSeg(lab, x, y);
     }
-    topRow += junctionChar(cells, width, height, width, y);
+    topRow += junctionChar(lab, width, y);
     rows.push(topRow);
 
     // Content row
     let contentRow = '';
     for (let x = 0; x < width; x++) {
-      contentRow += vSeg(cells, width, x, y);
+      contentRow += vSeg(lab, x, y);
       if (x === px && y === py) {
         contentRow += '[P] ';
       } else {
-        contentRow += cellContent(cells[y][x].type);
+        contentRow += cellContent(lab.getCell(x, y).type);
       }
     }
-    contentRow += vSeg(cells, width, width, y);
+    contentRow += vSeg(lab, width, y);
     rows.push(contentRow);
   }
 
   // Final bottom row
   let bottomRow = '';
   for (let x = 0; x < width; x++) {
-    bottomRow += junctionChar(cells, width, height, x, height);
-    bottomRow += hSeg(cells, height, x, height);
+    bottomRow += junctionChar(lab, x, height);
+    bottomRow += hSeg(lab, x, height);
   }
-  bottomRow += junctionChar(cells, width, height, width, height);
+  bottomRow += junctionChar(lab, width, height);
   rows.push(bottomRow);
 
   // Legend

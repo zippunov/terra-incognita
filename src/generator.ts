@@ -8,7 +8,7 @@ function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number })
 
 export function placeSpecialCells(lab: LabyrinthData, rng: PRNG): void {
   const MIN_DIST = 3;
-  const allCells = lab.cells.flat().filter(c => c.type === 'empty');
+  const allCells = lab.listCells().filter(c => c.type === 'empty');
   const placed: Array<{ x: number; y: number }> = [];
 
   function pickCell(): { x: number; y: number } {
@@ -25,19 +25,19 @@ export function placeSpecialCells(lab: LabyrinthData, rng: PRNG): void {
   // Place arsenal
   const arsenal = pickCell();
   placed.push(arsenal);
-  lab.cells[arsenal.y][arsenal.x].type = 'arsenal';
+  lab.getCell(arsenal.x, arsenal.y).type = 'arsenal';
   lab.arsenalPos = { x: arsenal.x, y: arsenal.y };
 
   // Place hospital
   const hospital = pickCell();
   placed.push(hospital);
-  lab.cells[hospital.y][hospital.x].type = 'hospital';
+  lab.getCell(hospital.x, hospital.y).type = 'hospital';
   lab.hospitalPos = { x: hospital.x, y: hospital.y };
 
   // Place treasure
   const treasure = pickCell();
   placed.push(treasure);
-  lab.cells[treasure.y][treasure.x].type = 'treasure';
+  lab.getCell(treasure.x, treasure.y).type = 'treasure';
   lab.treasurePos = { x: treasure.x, y: treasure.y };
 
   // Place exit: open one outer wall of a perimeter cell
@@ -50,8 +50,8 @@ export function placeSpecialCells(lab: LabyrinthData, rng: PRNG): void {
     exitCandidate.y === 0 ? 'N' :
     exitCandidate.y === lab.height - 1 ? 'S' :
     exitCandidate.x === 0 ? 'W' : 'E';
-  lab.cells[exitCandidate.y][exitCandidate.x].walls[exitDir] = false;
-  lab.cells[exitCandidate.y][exitCandidate.x].type = 'exit';
+  lab.getCell(exitCandidate.x, exitCandidate.y).walls[exitDir] = false;
+  lab.getCell(exitCandidate.x, exitCandidate.y).type = 'exit';
   lab.exitCell = { x: exitCandidate.x, y: exitCandidate.y, wallSide: exitDir };
 }
 
@@ -71,7 +71,7 @@ export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void
 
   for (let i = 0; i < riverCount; i++) {
     const len = MIN_LEN + rng.nextInt(MAX_LEN - MIN_LEN + 1);
-    const allEmpty = lab.cells.flat().filter(c => !usedCells.has(`${c.x},${c.y}`));
+    const allEmpty = lab.listCells().filter(c => !usedCells.has(`${c.x},${c.y}`));
     if (allEmpty.length === 0) break;
 
     const start = rng.shuffle([...allEmpty])[0];
@@ -100,7 +100,7 @@ export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void
 
     // Mark cells
     for (const pos of riverCells) {
-      lab.cells[pos.y][pos.x].type = 'river';
+      lab.getCell(pos.x, pos.y).type = 'river';
       usedCells.add(`${pos.x},${pos.y}`);
     }
 
@@ -128,14 +128,14 @@ export function placeWormholes(
 
   for (let i = 0; i < groupCount; i++) {
     const available = rng.shuffle(
-      lab.cells.flat().filter(c => c.type === 'empty' && !usedCells.has(`${c.x},${c.y}`))
+      lab.listCells().filter(c => c.type === 'empty' && !usedCells.has(`${c.x},${c.y}`))
     );
     if (available.length < perGroup) break;
 
     const groupCells = available.slice(0, perGroup).map(c => ({ x: c.x, y: c.y }));
 
     for (const pos of groupCells) {
-      lab.cells[pos.y][pos.x].type = 'wormhole';
+      lab.getCell(pos.x, pos.y).type = 'wormhole';
       usedCells.add(`${pos.x},${pos.y}`);
     }
 

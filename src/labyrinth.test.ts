@@ -14,10 +14,10 @@ describe('Labyrinth constructor', () => {
     const lab = new Labyrinth(4, 5);
     expect(lab.width).toBe(4);
     expect(lab.height).toBe(5);
-    expect(lab.cells.length).toBe(5);
-    expect(lab.cells[0].length).toBe(4);
-    expect(lab.cells[0][0].walls.N).toBe(true);
-    expect(lab.cells[0][0].walls.E).toBe(true);
+    expect(lab.height).toBe(5);
+    expect(lab.width).toBe(4);
+    expect(lab.getCell(0, 0).walls.N).toBe(true);
+    expect(lab.getCell(0, 0).walls.E).toBe(true);
   });
 });
 
@@ -36,16 +36,16 @@ describe('Labyrinth#setWall', () => {
   it('removes the wall on both sides of an edge', () => {
     const lab = new Labyrinth(4, 4);
     lab.setWall(1, 1, 2, 1, false);
-    expect(lab.cells[1][1].walls.E).toBe(false);
-    expect(lab.cells[1][2].walls.W).toBe(false);
+    expect(lab.getCell(1, 1).walls.E).toBe(false);
+    expect(lab.getCell(2, 1).walls.W).toBe(false);
   });
 
   it('adds the wall on both sides', () => {
     const lab = new Labyrinth(4, 4);
     lab.setWall(1, 1, 2, 1, false);
     lab.setWall(1, 1, 2, 1, true);
-    expect(lab.cells[1][1].walls.E).toBe(true);
-    expect(lab.cells[1][2].walls.W).toBe(true);
+    expect(lab.getCell(1, 1).walls.E).toBe(true);
+    expect(lab.getCell(2, 1).walls.W).toBe(true);
   });
 
   it('throws for non-adjacent cells', () => {
@@ -56,8 +56,8 @@ describe('Labyrinth#setWall', () => {
   it('removes the wall on both sides of a vertical edge', () => {
     const lab = new Labyrinth(4, 4);
     lab.setWall(1, 1, 1, 2, false);
-    expect(lab.cells[1][1].walls.S).toBe(false);
-    expect(lab.cells[2][1].walls.N).toBe(false);
+    expect(lab.getCell(1, 1).walls.S).toBe(false);
+    expect(lab.getCell(1, 2).walls.N).toBe(false);
   });
 });
 

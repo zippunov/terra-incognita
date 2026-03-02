@@ -2,6 +2,7 @@ import { validateAction, applyAction } from './game-engine';
 import { createGameState, addPlayer } from './game-state';
 import { generateLabyrinth } from './generator';
 import { GameState } from './types';
+import { Labyrinth } from './labyrinth';
 
 const lab = generateLabyrinth({
   width: 6, height: 6, riverCount: 0,
@@ -18,7 +19,7 @@ describe('validateAction', () => {
   it('move is valid when no wall', () => {
     const state = baseState();
     const dirs = (['N', 'S', 'E', 'W'] as const);
-    const openDir = dirs.find(d => !lab.cells[2][2].walls[d] && (d !== 'N' || 2 > 0));
+    const openDir = dirs.find(d => !lab.getCell(2, 2).walls[d] && (d !== 'N' || 2 > 0));
     if (openDir) {
       expect(validateAction(state, 'alice', { type: 'move', direction: openDir })).toBe(true);
     }
@@ -27,7 +28,7 @@ describe('validateAction', () => {
   it('move is invalid when wall present', () => {
     const state = baseState();
     const dirs = (['N', 'S', 'E', 'W'] as const);
-    const blockedDir = dirs.find(d => lab.cells[2][2].walls[d]);
+    const blockedDir = dirs.find(d => lab.getCell(2, 2).walls[d]);
     if (blockedDir) {
       expect(validateAction(state, 'alice', { type: 'move', direction: blockedDir })).toBe(false);
     }
@@ -87,7 +88,7 @@ describe('applyAction', () => {
   it('move updates player position', () => {
     const state = baseState();
     const dirs = (['N', 'S', 'E', 'W'] as const);
-    const openDir = dirs.find(d => !lab.cells[2][2].walls[d]);
+    const openDir = dirs.find(d => !lab.getCell(2, 2).walls[d]);
     if (openDir) {
       const s2 = applyAction(state, 'alice', { type: 'move', direction: openDir });
       const p2 = s2.players.find(p => p.id === 'alice')!;
@@ -98,7 +99,7 @@ describe('applyAction', () => {
   it('invalid move throws', () => {
     const state = baseState();
     const dirs = (['N', 'S', 'E', 'W'] as const);
-    const blockedDir = dirs.find(d => lab.cells[2][2].walls[d]);
+    const blockedDir = dirs.find(d => lab.getCell(2, 2).walls[d]);
     if (blockedDir) {
       expect(() => applyAction(state, 'alice', { type: 'move', direction: blockedDir })).toThrow();
     }
@@ -109,19 +110,9 @@ describe('applyAction', () => {
     let s = addPlayer(state, 'bob', { x: 2, y: 1 }); // north of alice
     s = { ...s, phase: 'playing' };
     // Force wall open between alice (2,2) and bob (2,1)
-    s = {
-      ...s,
-      labyrinth: {
-        ...s.labyrinth,
-        cells: s.labyrinth.cells.map((row, y) =>
-          row.map((cell, x) => {
-            if (x === 2 && y === 2) return { ...cell, walls: { ...cell.walls, N: false } };
-            if (x === 2 && y === 1) return { ...cell, walls: { ...cell.walls, S: false } };
-            return cell;
-          })
-        )
-      }
-    };
+    const labClone = Labyrinth.from(JSON.parse(JSON.stringify(s.labyrinth)));
+    labClone.setWall(2, 2, 2, 1, false);
+    s = { ...s, labyrinth: labClone };
     const s2 = applyAction(s, 'alice', { type: 'shoot', direction: 'N' });
     const bob = s2.players.find(p => p.id === 'bob')!;
     expect(bob.health).toBe('wounded');
@@ -132,22 +123,12 @@ describe('applyAction', () => {
   it('detonate removes wall between cells', () => {
     const state = baseState();
     // Force wall to be present N of alice (2,2)
-    const wallState = {
-      ...state,
-      labyrinth: {
-        ...state.labyrinth,
-        cells: state.labyrinth.cells.map((row, y) =>
-          row.map((cell, x) => {
-            if (x === 2 && y === 2) return { ...cell, walls: { ...cell.walls, N: true } };
-            if (x === 2 && y === 1) return { ...cell, walls: { ...cell.walls, S: true } };
-            return cell;
-          })
-        )
-      }
-    };
+    const labClone = Labyrinth.from(JSON.parse(JSON.stringify(state.labyrinth)));
+    labClone.setWall(2, 2, 2, 1, true);
+    const wallState = { ...state, labyrinth: labClone };
     const s2 = applyAction(wallState, 'alice', { type: 'detonate', direction: 'N' });
-    expect(s2.labyrinth.cells[2][2].walls.N).toBe(false);
-    expect(s2.labyrinth.cells[1][2].walls.S).toBe(false);
+    expect(s2.labyrinth.getCell(2, 2).walls.N).toBe(false);
+    expect(s2.labyrinth.getCell(2, 1).walls.S).toBe(false);
     const alice = s2.players.find(p => p.id === 'alice')!;
     expect(alice.inventory.explosives).toBe(2);
   });

@@ -69,7 +69,7 @@ export function applyAction(state: GameState, playerId: string, action: Action):
           break;
         }
         // Stop at wall
-        const cell = s.labyrinth.cells[ty][tx];
+        const cell = s.labyrinth.getCell(tx, ty);
         if (cell.walls[action.direction]) break;
         tx += sdx;
         ty += sdy;
