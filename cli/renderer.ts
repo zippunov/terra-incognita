@@ -64,7 +64,7 @@ function statusBar(state: GameState, playerId: string): string {
 
 export function renderText(state: GameState, playerId: string): string {
   const player = state.players.find(p => p.id === playerId);
-  if (!player) return '';
+  if (!player) throw new Error(`Player '${playerId}' not found in game state`);
 
   const lab = state.labyrinth;
   const { x, y } = player.pos;
@@ -104,7 +104,7 @@ export function renderText(state: GameState, playerId: string): string {
 
 export function renderGrid(state: GameState, playerId: string): string {
   const player = state.players.find(p => p.id === playerId);
-  if (!player) return '';
+  if (!player) throw new Error(`Player '${playerId}' not found in game state`);
 
   const lab = state.labyrinth;
   const { cells, width, height } = lab;
