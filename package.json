@@ -10,7 +10,8 @@
     "build": "tsc",
     "test": "jest",
     "test:watch": "jest --watch",
-    "visualize": "ts-node --transpile-only scripts/visualize.ts"
+    "visualize": "ts-node --transpile-only scripts/visualize.ts",
+    "play": "ts-node --transpile-only scripts/play.ts"
   },
   "keywords": [],
   "author": "",
