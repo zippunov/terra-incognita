@@ -1,4 +1,4 @@
-import { createGameState, addPlayer } from './game-state';
+import { GameState } from './model/game-state';
 import { generateLabyrinth } from './generator';
 
 const lab = generateLabyrinth({
@@ -6,9 +6,9 @@ const lab = generateLabyrinth({
   wormholeGroupCount: 1, wormholesPerGroup: 2, seed: 1
 });
 
-describe('createGameState', () => {
+describe('new GameState(labyrinth)', () => {
   it('starts in setup phase with no players', () => {
-    const state = createGameState(lab);
+    const state = new GameState(lab);
     expect(state.phase).toBe('setup');
     expect(state.players).toHaveLength(0);
     expect(state.turn).toBe(0);
@@ -16,22 +16,22 @@ describe('createGameState', () => {
   });
 
   it('sets treasurePos from labyrinth', () => {
-    const state = createGameState(lab);
+    const state = new GameState(lab);
     expect(state.treasurePos).toEqual(lab.treasurePos);
   });
 });
 
 describe('addPlayer', () => {
   it('adds a player to the state', () => {
-    const state = createGameState(lab);
-    const s2 = addPlayer(state, 'alice', { x: 0, y: 0 });
+    const state = new GameState(lab);
+    const s2 = state.addPlayer('alice', { x: 0, y: 0 });
     expect(s2.players).toHaveLength(1);
     expect(s2.players[0].id).toBe('alice');
   });
 
   it('player starts healthy with standard inventory', () => {
-    const state = createGameState(lab);
-    const s2 = addPlayer(state, 'alice', { x: 0, y: 0 });
+    const state = new GameState(lab);
+    const s2 = state.addPlayer('alice', { x: 0, y: 0 });
     const p = s2.players[0];
     expect(p.health).toBe('healthy');
     expect(p.inventory).toEqual({ ammo: 3, daggers: 3, explosives: 3 });
@@ -40,8 +40,8 @@ describe('addPlayer', () => {
   });
 
   it('does not mutate the original state', () => {
-    const state = createGameState(lab);
-    addPlayer(state, 'alice', { x: 0, y: 0 });
+    const state = new GameState(lab);
+    state.addPlayer('alice', { x: 0, y: 0 });
     expect(state.players).toHaveLength(0);
   });
 });
