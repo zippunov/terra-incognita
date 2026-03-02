@@ -1,12 +1,12 @@
-import { Labyrinth, Direction, River, WormholeGroup, GeneratorConfig } from './types';
+import { LabyrinthData, Direction, River, WormholeGroup, GeneratorConfig } from './types';
 import { PRNG, makePRNG } from './prng';
-import { makeEmptyLabyrinth, setWall, neighbors, canMove, DELTA } from './labyrinth';
+import { Labyrinth, DELTA } from './labyrinth';
 
 function manhattanDist(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-export function placeSpecialCells(lab: Labyrinth, rng: PRNG): void {
+export function placeSpecialCells(lab: LabyrinthData, rng: PRNG): void {
   const MIN_DIST = 3;
   const allCells = lab.cells.flat().filter(c => c.type === 'empty');
   const placed: Array<{ x: number; y: number }> = [];
@@ -81,7 +81,7 @@ export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void
     for (let step = 1; step < len; step++) {
       // Prefer to continue through open passages
       const openDirs = rng.shuffle([...dirs]).filter(d => {
-        if (!canMove(lab, cx, cy, d)) return false;
+        if (!lab.canMove(cx, cy, d)) return false;
         const { dx, dy } = DELTA[d];
         const nx = cx + dx;
         const ny = cy + dy;
@@ -112,7 +112,7 @@ export function placeRivers(lab: Labyrinth, riverCount: number, rng: PRNG): void
 }
 
 export function placeWormholes(
-  lab: Labyrinth,
+  lab: LabyrinthData,
   groupCount: number,
   perGroup: number,
   rng: PRNG
@@ -147,15 +147,15 @@ export function placeWormholes(
 }
 
 export function generateMaze(width: number, height: number, rng: PRNG): Labyrinth {
-  const lab = makeEmptyLabyrinth(width, height);
+  const lab = new Labyrinth(width, height);
   const visited = new Set<string>();
 
   function dfs(x: number, y: number): void {
     visited.add(`${x},${y}`);
-    const ns = rng.shuffle(neighbors(lab, x, y).filter(n => !visited.has(`${n.x},${n.y}`)));
+    const ns = rng.shuffle(lab.neighbors(x, y).filter(n => !visited.has(`${n.x},${n.y}`)));
     for (const n of ns) {
       if (!visited.has(`${n.x},${n.y}`)) {
-        setWall(lab, x, y, n.x, n.y, false);
+        lab.setWall(x, y, n.x, n.y, false);
         dfs(n.x, n.y);
       }
     }
