@@ -1,5 +1,4 @@
 export { generateLabyrinth } from './generator';
-export { createGameState, addPlayer } from './game-state';
-export { validateAction, applyAction } from './game-engine';
+export { GameState } from './model/game-state';
 export { toJSON, fromJSON } from './serialization';
 export * from './model/types';
