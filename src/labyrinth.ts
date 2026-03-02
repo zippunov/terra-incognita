@@ -69,6 +69,9 @@ export class Labyrinth implements LabyrinthData {
   }
 
   getCell(x: number, y: number): Cell {
+    if (x < 0 || x >= this.width || y < 0 || y >= this.height) {
+      throw new Error(`Cell (${x},${y}) is out of bounds (${this.width}x${this.height})`);
+    }
     return this.cells[y][x];
   }
 
@@ -87,6 +90,8 @@ export class Labyrinth implements LabyrinthData {
     return nx >= 0 && nx < this.width && ny >= 0 && ny < this.height;
   }
 
+  // Returns all geometrically adjacent in-bounds cells (ignores walls).
+  // Use canMove() to check wall-passability before moving.
   neighbors(x: number, y: number): Array<{ x: number; y: number; dir: Direction }> {
     const dirs: Direction[] = ['N', 'S', 'E', 'W'];
     return dirs
