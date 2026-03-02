@@ -1,8 +1,7 @@
 import { toJSON, fromJSON } from './serialization';
-import { createGameState, addPlayer } from './game-state';
+import { GameState } from './model/game-state';
 import { generateLabyrinth } from './generator';
 import { Labyrinth } from './model/labyrinth';
-import { validateAction } from './game-engine';
 
 describe('serialization', () => {
   const lab = generateLabyrinth({
@@ -11,15 +10,15 @@ describe('serialization', () => {
   });
 
   it('round-trips GameState through JSON', () => {
-    let state = createGameState(lab);
-    state = addPlayer(state, 'alice', { x: 1, y: 1 });
+    let state = new GameState(lab);
+    state = state.addPlayer('alice', { x: 1, y: 1 });
     const json = toJSON(state);
     const restored = fromJSON(json);
     expect(JSON.stringify(restored)).toBe(JSON.stringify(state));
   });
 
   it('toJSON returns a plain string', () => {
-    const state = createGameState(lab);
+    const state = new GameState(lab);
     expect(typeof toJSON(state)).toBe('string');
   });
 
@@ -29,11 +28,12 @@ describe('serialization', () => {
   });
 
   it('fromJSON restores a Labyrinth class instance with callable methods', () => {
-    let state = createGameState(lab);
-    state = addPlayer(state, 'alice', { x: 1, y: 1 });
+    let state = new GameState(lab);
+    state = state.addPlayer('alice', { x: 1, y: 1 });
     const json = toJSON(state);
     const restored = fromJSON(json);
     expect(restored.labyrinth).toBeInstanceOf(Labyrinth);
-    expect(() => validateAction(restored, 'alice', { type: 'move', direction: 'N' })).not.toThrow();
+    expect(restored).toBeInstanceOf(GameState);
+    expect(() => restored.validateAction('alice', { type: 'move', direction: 'N' })).not.toThrow();
   });
 });
