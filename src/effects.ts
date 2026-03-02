@@ -1,6 +1,6 @@
-import { GameState, Player } from './model/types';
+import { GameStateData, Player } from './model/types';
 
-export function applyRiverDrift(state: GameState): GameState {
+export function applyRiverDrift(state: GameStateData): GameStateData {
   let s = { ...state, players: [...state.players] };
 
   for (const player of s.players) {
@@ -32,14 +32,14 @@ export function applyRiverDrift(state: GameState): GameState {
   return s;
 }
 
-function updatePlayer(state: GameState, updated: Player): GameState {
+function updatePlayer(state: GameStateData, updated: Player): GameStateData {
   return {
     ...state,
     players: state.players.map(p => p.id === updated.id ? updated : p),
   };
 }
 
-export function applyLandingEffects(state: GameState, player: Player): GameState {
+export function applyLandingEffects(state: GameStateData, player: Player): GameStateData {
   const { x, y } = player.pos;
   const cell = state.labyrinth.getCell(x, y);
 

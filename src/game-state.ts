@@ -1,7 +1,7 @@
-import { GameState, Player } from './model/types';
+import { GameStateData, Player } from './model/types';
 import { Labyrinth } from './model/labyrinth';
 
-export function createGameState(labyrinth: Labyrinth): GameState {
+export function createGameState(labyrinth: Labyrinth): GameStateData {
   return {
     labyrinth,
     players: [],
@@ -13,10 +13,10 @@ export function createGameState(labyrinth: Labyrinth): GameState {
 }
 
 export function addPlayer(
-  state: GameState,
+  state: GameStateData,
   id: string,
   pos: { x: number; y: number }
-): GameState {
+): GameStateData {
   const player: Player = {
     id,
     pos: { ...pos },

@@ -1,8 +1,8 @@
 import { applyLandingEffects, applyRiverDrift } from './effects';
-import { GameState, Player } from './model/types';
+import { GameStateData, Player } from './model/types';
 import { generateLabyrinth } from './generator';
 
-function makeState(overrides?: Partial<GameState>): GameState {
+function makeState(overrides?: Partial<GameStateData>): GameStateData {
   const lab = generateLabyrinth({
     width: 6, height: 6, riverCount: 0,
     wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 5
@@ -84,7 +84,7 @@ describe('applyLandingEffects', () => {
 });
 
 describe('applyRiverDrift', () => {
-  function makeRiverState(): { state: GameState; player: Player } {
+  function makeRiverState(): { state: GameStateData; player: Player } {
     const lab = generateLabyrinth({
       width: 8, height: 8, riverCount: 1,
       wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 100
@@ -92,7 +92,7 @@ describe('applyRiverDrift', () => {
     const river = lab.rivers[0];
     if (river.cells.length < 3) throw new Error('River too short for test');
     const player = makePlayer({ pos: { ...river.cells[0] } });
-    const state: GameState = {
+    const state: GameStateData = {
       labyrinth: lab, players: [player],
       treasurePos: { ...lab.treasurePos }, turn: 1,
       phase: 'playing', winner: null

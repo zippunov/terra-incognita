@@ -1,8 +1,8 @@
-import { Action, GameState } from './model/types';
+import { Action, GameStateData } from './model/types';
 import { Labyrinth, DELTA } from './model/labyrinth';
 import { applyLandingEffects, applyRiverDrift } from './effects';
 
-export function validateAction(state: GameState, playerId: string, action: Action): boolean {
+export function validateAction(state: GameStateData, playerId: string, action: Action): boolean {
   const player = state.players.find(p => p.id === playerId);
   if (!player || !player.isAlive) return false;
 
@@ -27,14 +27,14 @@ export function validateAction(state: GameState, playerId: string, action: Actio
   }
 }
 
-export function applyAction(state: GameState, playerId: string, action: Action): GameState {
+export function applyAction(state: GameStateData, playerId: string, action: Action): GameStateData {
   const player = state.players.find(p => p.id === playerId);
   if (!player) throw new Error(`Player ${playerId} not found`);
   if (!validateAction(state, playerId, action)) {
     throw new Error(`Invalid action ${action.type} for player ${playerId}`);
   }
 
-  let s: GameState = JSON.parse(JSON.stringify(state)); // deep clone
+  let s: GameStateData = JSON.parse(JSON.stringify(state)); // deep clone
   s = { ...s, labyrinth: Labyrinth.from(s.labyrinth) }; // restore class instance
   let p = s.players.find(p => p.id === playerId)!;
 

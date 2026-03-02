@@ -61,7 +61,7 @@ export interface Player {
 
 export type GamePhase = 'setup' | 'playing' | 'finished';
 
-export interface GameState {
+export interface GameStateData {
   labyrinth: LabyrinthData;
   players: Player[];
   treasurePos: { x: number; y: number } | null;
