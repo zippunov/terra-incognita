@@ -19,7 +19,7 @@ export class GameState {
     this.winner = null;
   }
 
-  static from(data: GameStateData): GameState {
+  static from(data: Omit<GameStateData, 'applyRiverDrift' | 'applyLandingEffects'>): GameState {
     return Object.assign(Object.create(GameState.prototype), {
       ...data,
       labyrinth: data.labyrinth instanceof Labyrinth
@@ -156,5 +156,87 @@ export class GameState {
 
     s = { ...s, turn: s.turn + 1 };
     return GameState.from(s);
+  }
+
+  private updatePlayer(updated: Player): GameState {
+    return GameState.from({
+      ...this,
+      players: this.players.map(p => p.id === updated.id ? updated : p),
+    });
+  }
+
+  applyRiverDrift(): GameState {
+    let s: GameStateData = { ...this, players: [...this.players] };
+
+    for (const player of s.players) {
+      if (!player.isAlive) continue;
+
+      const river = s.labyrinth.rivers.find(r =>
+        r.cells.some(c => c.x === player.pos.x && c.y === player.pos.y)
+      );
+      if (!river) continue;
+
+      const idx = river.cells.findIndex(c => c.x === player.pos.x && c.y === player.pos.y);
+      if (idx === -1) continue;
+
+      const newIdx = Math.min(idx + 2, river.cells.length - 1);
+      const newPos = river.cells[newIdx];
+
+      let updatedPlayer = { ...player, pos: { ...newPos } };
+
+      // Wounded carrier drops treasure; it drifts to mouth
+      if (player.health === 'wounded' && player.carryingTreasure) {
+        updatedPlayer = { ...updatedPlayer, carryingTreasure: false };
+        const mouth = river.cells[river.cells.length - 1];
+        s = { ...s, treasurePos: { ...mouth } };
+      }
+
+      s = { ...s, players: s.players.map(p => p.id === player.id ? updatedPlayer : p) };
+    }
+
+    return GameState.from(s);
+  }
+
+  applyLandingEffects(player: Player): GameState {
+    const { x, y } = player.pos;
+    const cell = this.labyrinth.getCell(x, y);
+
+    let s: GameState = this;
+    let p = { ...player };
+
+    if (cell.type === 'arsenal') {
+      p = { ...p, inventory: { ammo: 3, daggers: 3, explosives: 3 } };
+      s = s.updatePlayer(p);
+    }
+
+    if (cell.type === 'hospital') {
+      p = { ...p, health: 'healthy' };
+      s = s.updatePlayer(p);
+    }
+
+    if (cell.type === 'treasure' && s.treasurePos !== null && p.health === 'healthy') {
+      p = { ...p, carryingTreasure: true };
+      s = GameState.from({ ...s, treasurePos: null });
+      s = s.updatePlayer(p);
+    }
+
+    if (cell.type === 'wormhole') {
+      const group = s.labyrinth.wormholeGroups.find(g =>
+        g.cells.some(c => c.x === x && c.y === y)
+      );
+      if (group) {
+        const idx = group.cells.findIndex(c => c.x === x && c.y === y);
+        const dest = group.cells[(idx + 1) % group.cells.length];
+        p = { ...p, pos: { ...dest } };
+        s = s.updatePlayer(p);
+        // Recurse to apply effects at destination (non-wormhole cells only to avoid loops)
+        const destCell = s.labyrinth.getCell(dest.x, dest.y);
+        if (destCell.type !== 'wormhole') {
+          s = s.applyLandingEffects(p);
+        }
+      }
+    }
+
+    return s;
   }
 }
