@@ -86,7 +86,7 @@ Returns a `Labyrinth` instance.
 | Method / Constructor                              | Description                                                      |
 |---------------------------------------------------|------------------------------------------------------------------|
 | `new GameState(lab: Labyrinth)`                   | Create a new game in `setup` phase                               |
-| `addPlayer(id: string, pos: Position)`            | Add a player at a starting position; returns a new `GameState`   |
+| `addPlayer(id: string, pos: { x, y })`            | Add a player at a starting position; returns a new `GameState`   |
 | `GameState.from(data)`                            | Restore a GameState from a plain-object snapshot                 |
 | `validateAction(playerId, action): boolean`        | Returns `true` if the action is valid, `false` otherwise         |
 | `applyAction(playerId, action): GameState`        | Returns a new GameState with the action applied (pure function)  |
