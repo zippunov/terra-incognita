@@ -46,14 +46,14 @@ const lab = generateLabyrinth({
 });
 
 // Create a game and add players
-const state = new GameState(lab);
-state.addPlayer('alice', { x: 0, y: 0 });
-state.addPlayer('bob',   { x: 9, y: 9 });
+let state = new GameState(lab);
+state = state.addPlayer('alice', { x: 0, y: 0 });
+state = state.addPlayer('bob',   { x: 9, y: 9 });
 
 // Validate and apply a move
-const action = { type: 'move', direction: 'north' } as const;
-const error = state.validateAction('alice', action);
-if (!error) {
+const action = { type: 'move', direction: 'N' } as const;
+const valid = state.validateAction('alice', action);
+if (valid) {
   const next = state.applyAction('alice', action);
 }
 
@@ -86,9 +86,9 @@ Returns a `Labyrinth` instance.
 | Method / Constructor                              | Description                                                      |
 |---------------------------------------------------|------------------------------------------------------------------|
 | `new GameState(lab: Labyrinth)`                   | Create a new game in `setup` phase                               |
-| `addPlayer(id: string, pos: Position)`            | Add a player at a starting position                              |
+| `addPlayer(id: string, pos: Position)`            | Add a player at a starting position; returns a new `GameState`   |
 | `GameState.from(data)`                            | Restore a GameState from a plain-object snapshot                 |
-| `validateAction(playerId, action): string \| null` | Returns an error string, or `null` if the action is valid        |
+| `validateAction(playerId, action): boolean`        | Returns `true` if the action is valid, `false` otherwise         |
 | `applyAction(playerId, action): GameState`        | Returns a new GameState with the action applied (pure function)  |
 
 ---
@@ -96,8 +96,8 @@ Returns a `Labyrinth` instance.
 ### `toJSON` / `fromJSON`
 
 ```typescript
-const data = toJSON(state);     // GameState → plain JSON-serialisable object
-const state = fromJSON(data);   // plain object → GameState
+const data = toJSON(state);     // GameState → JSON string
+const state = fromJSON(data);   // JSON string → GameState
 ```
 
 ---
@@ -108,9 +108,9 @@ const state = fromJSON(data);   // plain object → GameState
 |-------------|-------------------------------------------------------------------------------------------|
 | `Labyrinth` | The maze grid with walls, special cells, exit, and treasure                               |
 | `GameState` | Full game state: players, phase, turn, labyrinth                                          |
-| `Player`    | `id`, `position`, `health`, inventory (`ammo`, `daggers`, `explosives`), `carryingTreasure` |
+| `Player`    | `id`, `pos` (`{ x, y }`), `health`, `isAlive`, inventory (`ammo`, `daggers`, `explosives`), `carryingTreasure` |
 | `Action`    | `{ type, direction? }` — one of move / shoot / stab / detonate / skip                    |
-| `Direction` | `'north' \| 'south' \| 'east' \| 'west'`                                                 |
+| `Direction` | `'N' \| 'S' \| 'E' \| 'W'`                                                               |
 | `Cell`      | Grid cell with `type` and wall flags                                                      |
 | `Position`  | `{ x: number; y: number }`                                                                |
 | `GamePhase` | `'setup' \| 'playing' \| 'finished'`                                                      |
