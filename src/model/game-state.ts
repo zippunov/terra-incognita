@@ -1,6 +1,5 @@
 import { GameStateData, Player, Action, GamePhase } from './types';
 import { Labyrinth, DELTA } from './labyrinth';
-import { applyLandingEffects, applyRiverDrift } from '../effects';
 
 export class GameState {
   readonly labyrinth: Labyrinth;
@@ -81,7 +80,7 @@ export class GameState {
         const { dx, dy } = DELTA[action.direction];
         p = { ...p, pos: { x: p.pos.x + dx, y: p.pos.y + dy } };
         s = { ...s, players: s.players.map(pl => pl.id === playerId ? p : pl) };
-        s = applyLandingEffects(s, p);
+        s = GameState.from(s).applyLandingEffects(p);
         p = s.players.find(pl => pl.id === playerId)!;
         break;
       }
@@ -140,7 +139,7 @@ export class GameState {
     }
 
     // Apply river drift
-    s = applyRiverDrift(s);
+    s = GameState.from(s).applyRiverDrift();
 
     // Check win condition
     const currentPlayer = s.players.find(pl => pl.id === playerId)!;
