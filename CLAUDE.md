@@ -27,7 +27,7 @@ All game logic is on the `GameState` class (`src/model/game-state.ts`):
 - `applyRiverDrift()` — moves players on rivers 2 cells downstream
 - `applyLandingEffects(player)` — handles arsenal/hospital/treasure/wormhole
 
-There is no separate `effects.ts`. Do not create one.
+There is no separate `effects.ts` source module. Do not create one. (`src/model/effects.test.ts` exists as a legacy test file — that's fine.)
 
 ## Test Patterns
 
