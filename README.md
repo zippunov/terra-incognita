@@ -96,8 +96,8 @@ Returns a `Labyrinth` instance.
 ### `toJSON` / `fromJSON`
 
 ```typescript
-const data = toJSON(state);     // GameState → JSON string
-const state = fromJSON(data);   // JSON string → GameState
+const data = toJSON(state);       // GameState → JSON string
+const restored = fromJSON(data);  // JSON string → GameState
 ```
 
 ---
@@ -112,7 +112,6 @@ const state = fromJSON(data);   // JSON string → GameState
 | `Action`    | `{ type, direction? }` — one of move / shoot / stab / detonate / skip                    |
 | `Direction` | `'N' \| 'S' \| 'E' \| 'W'`                                                               |
 | `Cell`      | Grid cell with `type` and wall flags                                                      |
-| `Position`  | `{ x: number; y: number }`                                                                |
 | `GamePhase` | `'setup' \| 'playing' \| 'finished'`                                                      |
 
 ---
