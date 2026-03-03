@@ -16,7 +16,7 @@ scripts/            ts-node entry points (excluded from tsc)
 
 - **Immutability.** `applyAction` deep-clones state via `JSON.parse(JSON.stringify(...))` and returns a new `GameState`. Never mutate the input state.
 - **Wall symmetry.** Always use `labyrinth.setWall(x1, y1, x2, y2, value)` to add/remove walls — it updates both adjacent cells atomically. Never write to `cell.walls[dir]` directly.
-- **Grid indexing.** Cells are stored `cells[y][x]`. Y increases downward. `DELTA = { N:{0,-1}, S:{0,1}, E:{1,0}, W:{-1,0} }`.
+- **Grid indexing.** Cells are stored `cells[y][x]`. Y increases downward. `DELTA = { N:{dx:0,dy:-1}, S:{dx:0,dy:1}, E:{dx:1,dy:0}, W:{dx:-1,dy:0} }`.
 - **Min grid size.** `generateLabyrinth` throws if width or height < 4.
 
 ## Where Logic Lives
@@ -32,7 +32,8 @@ There is no separate `effects.ts`. Do not create one.
 ## Test Patterns
 
 ```typescript
-// Build a deterministic labyrinth for tests
+// seed: 200 is used in game-engine.test.ts — use a different seed if your test
+// depends on specific cell positions (arsenal, hospital, treasure)
 const lab = generateLabyrinth({ width: 6, height: 6,
   riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 200 });
 
@@ -43,6 +44,7 @@ const wounded = GameState.from({
 });
 
 // Force a wall open for combat tests
+// JSON round-trip required — Labyrinth.from() does a shallow copy; cells are shared without it
 const labClone = Labyrinth.from(JSON.parse(JSON.stringify(state.labyrinth)));
 labClone.setWall(x1, y1, x2, y2, false);
 const s = GameState.from({ ...state, labyrinth: labClone });
@@ -53,7 +55,9 @@ Jest roots: `src/` and `cli/`. Run with `npm test`.
 ## What Not to Break
 
 - `src/index.ts` — public exports (adding is fine; removing is a breaking change)
+- `src/model/index.ts` — barrel file re-exporting from types, labyrinth, game-state; update it when adding new model exports
 - Wall symmetry — always `setWall`, never direct `cell.walls[dir]` assignment
 - `applyAction` immutability — must not mutate its receiver
+- `applyAction` throws on invalid actions — call `validateAction` first in tests to avoid unexpected throws
 - `GameState.from()` — deserialisation path used by tests and `fromJSON`
 - `tsconfig.json` include — `["src/**/*", "cli/**/*"]`, rootDir `"."`
