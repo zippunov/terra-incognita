@@ -1,0 +1,32 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/client"
+}
+
+model Session {
+  sessionId       String        @id
+  createdAt       Int
+  updatedAt       Int
+  phase           String
+  seed            Int
+  generatorConfig String
+  players         String
+  displayMode     String
+  actions         ActionEntry[]
+}
+
+model ActionEntry {
+  id        Int     @id @default(autoincrement())
+  sessionId String
+  turn      Int
+  playerId  String
+  action    String
+  timestamp Int
+  session   Session @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@index([sessionId])
+}

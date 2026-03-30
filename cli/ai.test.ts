@@ -1,7 +1,7 @@
 // cli/ai.test.ts
-import { pickAction } from './ai';
-import { generateLabyrinth } from '../src/generator';
-import { GameState } from '../src/model/game-state';
+import { pickAction } from './ai.js';
+import { generateLabyrinth } from '../src/usecases/generator.js';
+import { GameState } from '../src/model/game-state.js';
 
 function makeState(seed = 1) {
   const lab = generateLabyrinth({ width: 5, height: 5, riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed });

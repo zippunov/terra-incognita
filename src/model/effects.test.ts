@@ -1,6 +1,6 @@
-import { GameState } from './game-state';
-import { GameStateData, Player } from './types';
-import { generateLabyrinth } from '../generator';
+import { GameState } from './game-state.js';
+import { GameStateData, Player } from './types.js';
+import { generateLabyrinth } from '../usecases/generator.js';
 
 function makeState(overrides?: Partial<GameStateData>): GameState {
   const lab = generateLabyrinth({

@@ -1,5 +1,5 @@
-import { GameStateData, Direction, CellType, LabyrinthData } from '../src/model/types';
-import { Labyrinth } from '../src/model/labyrinth';
+import { GameStateData, Direction, CellType, LabyrinthData } from '../src/model/types.js';
+import { Labyrinth } from '../src/model/labyrinth.js';
 
 // Horizontal wall between row (jy-1) and row jy at column x
 function hWallAt(lab: LabyrinthData, x: number, jy: number): boolean {

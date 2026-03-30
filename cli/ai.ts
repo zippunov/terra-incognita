@@ -1,6 +1,6 @@
 // cli/ai.ts
-import { Action } from '../src/model/types';
-import { GameState } from '../src/model/game-state';
+import { Action } from '../src/model/types.js';
+import { GameState } from '../src/model/game-state.js';
 
 function shuffle<T>(arr: ReadonlyArray<T>): T[] {
   const a = [...arr];

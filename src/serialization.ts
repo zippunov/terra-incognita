@@ -1,5 +1,5 @@
-import { GameStateData } from './model/types';
-import { GameState } from './model/game-state';
+import { GameStateData } from './model/types.js';
+import { GameState } from './model/game-state.js';
 
 export function toJSON(state: GameStateData): string {
   return JSON.stringify(state);

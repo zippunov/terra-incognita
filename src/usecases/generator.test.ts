@@ -1,7 +1,6 @@
-import { generateMaze, placeSpecialCells, placeRivers, placeWormholes, generateLabyrinth } from './generator';
-import { GeneratorConfig } from './model/types';
-import { Labyrinth } from './model/labyrinth';
-import { makePRNG } from './prng';
+import { LabyrinthGenerator, generateLabyrinth } from './generator.js';
+import { GeneratorConfig } from '../model/types.js';
+import { Labyrinth } from '../model/labyrinth.js';
 
 function bfsReachable(lab: Labyrinth, startX: number, startY: number): Set<string> {
   const visited = new Set<string>();
@@ -22,7 +21,8 @@ function bfsReachable(lab: Labyrinth, startX: number, startY: number): Set<strin
 
 describe('generateMaze', () => {
   it('creates a grid of the correct size', () => {
-    const lab = generateMaze(6, 5, makePRNG(1));
+    const gen = new LabyrinthGenerator(1);
+    const lab = gen.generateMaze(6, 5);
     expect(lab.width).toBe(6);
     expect(lab.height).toBe(5);
     expect(lab.height).toBe(5);
@@ -30,7 +30,8 @@ describe('generateMaze', () => {
   });
 
   it('every cell is reachable from (0,0)', () => {
-    const lab = generateMaze(6, 5, makePRNG(1));
+    const gen = new LabyrinthGenerator(1);
+    const lab = gen.generateMaze(6, 5);
     const reachable = bfsReachable(lab, 0, 0);
     expect(reachable.size).toBe(6 * 5);
   });
@@ -38,7 +39,8 @@ describe('generateMaze', () => {
   it('produces a spanning tree: exactly width*height-1 internal walls removed', () => {
     const width = 5;
     const height = 5;
-    const lab = generateMaze(width, height, makePRNG(1));
+    const gen = new LabyrinthGenerator(1);
+    const lab = gen.generateMaze(width, height);
     let openWalls = 0;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -51,16 +53,19 @@ describe('generateMaze', () => {
   });
 
   it('is reproducible with the same seed', () => {
-    const lab1 = generateMaze(5, 5, makePRNG(42));
-    const lab2 = generateMaze(5, 5, makePRNG(42));
+    const gen1 = new LabyrinthGenerator(42);
+    const gen2 = new LabyrinthGenerator(42);
+    const lab1 = gen1.generateMaze(5, 5);
+    const lab2 = gen2.generateMaze(5, 5);
     expect(JSON.stringify(lab1)).toBe(JSON.stringify(lab2));
   });
 });
 
 describe('placeSpecialCells', () => {
   it('sets arsenal, hospital, treasure positions', () => {
-    const lab = generateMaze(6, 6, makePRNG(10));
-    placeSpecialCells(lab, makePRNG(10));
+    const gen = new LabyrinthGenerator(10);
+    const lab = gen.generateMaze(6, 6);
+    gen.placeSpecialCells(lab);
     expect(lab.arsenalPos).toBeDefined();
     expect(lab.hospitalPos).toBeDefined();
     expect(lab.treasurePos).toBeDefined();
@@ -68,8 +73,9 @@ describe('placeSpecialCells', () => {
   });
 
   it('marks cells with correct types', () => {
-    const lab = generateMaze(6, 6, makePRNG(10));
-    placeSpecialCells(lab, makePRNG(10));
+    const gen = new LabyrinthGenerator(10);
+    const lab = gen.generateMaze(6, 6);
+    gen.placeSpecialCells(lab);
     const { arsenalPos, hospitalPos, treasurePos } = lab;
     expect(lab.getCell(arsenalPos.x, arsenalPos.y).type).toBe('arsenal');
     expect(lab.getCell(hospitalPos.x, hospitalPos.y).type).toBe('hospital');
@@ -77,8 +83,9 @@ describe('placeSpecialCells', () => {
   });
 
   it('exit cell is on the perimeter', () => {
-    const lab = generateMaze(6, 6, makePRNG(10));
-    placeSpecialCells(lab, makePRNG(10));
+    const gen = new LabyrinthGenerator(10);
+    const lab = gen.generateMaze(6, 6);
+    gen.placeSpecialCells(lab);
     const { x, y } = lab.exitCell;
     const onPerimeter =
       x === 0 || x === lab.width - 1 || y === 0 || y === lab.height - 1;
@@ -86,8 +93,9 @@ describe('placeSpecialCells', () => {
   });
 
   it('all special positions are unique', () => {
-    const lab = generateMaze(6, 6, makePRNG(10));
-    placeSpecialCells(lab, makePRNG(10));
+    const gen = new LabyrinthGenerator(10);
+    const lab = gen.generateMaze(6, 6);
+    gen.placeSpecialCells(lab);
     const positions = [lab.arsenalPos, lab.hospitalPos, lab.treasurePos, lab.exitCell]
       .map(p => `${p.x},${p.y}`);
     const unique = new Set(positions);
@@ -96,29 +104,30 @@ describe('placeSpecialCells', () => {
 });
 
 describe('placeRivers', () => {
-  function buildLabWithSpecials(seed: number): Labyrinth {
-    const lab = generateMaze(8, 8, makePRNG(seed));
-    placeSpecialCells(lab, makePRNG(seed));
-    return lab;
+  function buildLabWithSpecials(seed: number): { lab: Labyrinth; gen: LabyrinthGenerator } {
+    const gen = new LabyrinthGenerator(seed);
+    const lab = gen.generateMaze(8, 8);
+    gen.placeSpecialCells(lab);
+    return { lab, gen };
   }
 
   it('creates the requested number of rivers', () => {
-    const lab = buildLabWithSpecials(20);
-    placeRivers(lab, 2, makePRNG(20));
+    const { lab, gen } = buildLabWithSpecials(20);
+    gen.placeRivers(lab, 2);
     expect(lab.rivers.length).toBe(2);
   });
 
   it('each river has at least 2 cells', () => {
-    const lab = buildLabWithSpecials(20);
-    placeRivers(lab, 3, makePRNG(20));
+    const { lab, gen } = buildLabWithSpecials(20);
+    gen.placeRivers(lab, 3);
     for (const river of lab.rivers) {
       expect(river.cells.length).toBeGreaterThanOrEqual(2);
     }
   });
 
   it('consecutive river cells are adjacent (no diagonal)', () => {
-    const lab = buildLabWithSpecials(20);
-    placeRivers(lab, 3, makePRNG(20));
+    const { lab, gen } = buildLabWithSpecials(20);
+    gen.placeRivers(lab, 3);
     for (const river of lab.rivers) {
       for (let i = 1; i < river.cells.length; i++) {
         const a = river.cells[i - 1];
@@ -130,8 +139,8 @@ describe('placeRivers', () => {
   });
 
   it('marks river cells with type river', () => {
-    const lab = buildLabWithSpecials(20);
-    placeRivers(lab, 2, makePRNG(20));
+    const { lab, gen } = buildLabWithSpecials(20);
+    gen.placeRivers(lab, 2);
     for (const river of lab.rivers) {
       for (const pos of river.cells) {
         expect(lab.getCell(pos.x, pos.y).type).toBe('river');
@@ -141,30 +150,31 @@ describe('placeRivers', () => {
 });
 
 describe('placeWormholes', () => {
-  function buildLabWithRivers(seed: number): Labyrinth {
-    const lab = generateMaze(8, 8, makePRNG(seed));
-    placeSpecialCells(lab, makePRNG(seed));
-    placeRivers(lab, 2, makePRNG(seed));
-    return lab;
+  function buildLabWithRivers(seed: number): { lab: Labyrinth; gen: LabyrinthGenerator } {
+    const gen = new LabyrinthGenerator(seed);
+    const lab = gen.generateMaze(8, 8);
+    gen.placeSpecialCells(lab);
+    gen.placeRivers(lab, 2);
+    return { lab, gen };
   }
 
   it('creates the requested number of groups', () => {
-    const lab = buildLabWithRivers(30);
-    placeWormholes(lab, 2, 3, makePRNG(30));
+    const { lab, gen } = buildLabWithRivers(30);
+    gen.placeWormholes(lab, 2, 3);
     expect(lab.wormholeGroups.length).toBe(2);
   });
 
   it('each group has the correct number of cells', () => {
-    const lab = buildLabWithRivers(30);
-    placeWormholes(lab, 2, 3, makePRNG(30));
+    const { lab, gen } = buildLabWithRivers(30);
+    gen.placeWormholes(lab, 2, 3);
     for (const group of lab.wormholeGroups) {
       expect(group.cells.length).toBe(3);
     }
   });
 
   it('marks wormhole cells with type wormhole', () => {
-    const lab = buildLabWithRivers(30);
-    placeWormholes(lab, 2, 3, makePRNG(30));
+    const { lab, gen } = buildLabWithRivers(30);
+    gen.placeWormholes(lab, 2, 3);
     for (const group of lab.wormholeGroups) {
       for (const pos of group.cells) {
         expect(lab.getCell(pos.x, pos.y).type).toBe('wormhole');
@@ -173,8 +183,8 @@ describe('placeWormholes', () => {
   });
 
   it('all wormhole cells are unique across groups', () => {
-    const lab = buildLabWithRivers(30);
-    placeWormholes(lab, 3, 2, makePRNG(30));
+    const { lab, gen } = buildLabWithRivers(30);
+    gen.placeWormholes(lab, 3, 2);
     const all = lab.wormholeGroups.flatMap(g => g.cells).map(p => `${p.x},${p.y}`);
     expect(new Set(all).size).toBe(all.length);
   });

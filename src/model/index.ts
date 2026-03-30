@@ -1,3 +1,4 @@
-export * from './types';
-export * from './labyrinth';
-export * from './game-state';
+export * from './types.js';
+export * from './labyrinth.js';
+export * from './game-state.js';
+export * from './session.js';

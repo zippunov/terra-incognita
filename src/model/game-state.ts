@@ -1,5 +1,5 @@
-import { GameStateData, Player, Action, GamePhase } from './types';
-import { Labyrinth, DELTA } from './labyrinth';
+import { GameStateData, Player, Action, GamePhase } from './types.js';
+import { Labyrinth, DELTA } from './labyrinth.js';
 
 export class GameState {
   readonly labyrinth: Labyrinth;

@@ -4,3 +4,4 @@ dist/
 labyrinth.svg
 *.code-workspace
 .DS_Store
+src/adapters/prisma/generated/

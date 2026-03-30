@@ -1,7 +1,7 @@
 // cli/renderer.test.ts
-import { renderGrid, renderText } from './renderer';
-import { generateLabyrinth } from '../src/generator';
-import { GameState } from '../src/model/game-state';
+import { renderGrid, renderText } from './renderer.js';
+import { generateLabyrinth } from '../src/usecases/generator.js';
+import { GameState } from '../src/model/game-state.js';
 
 function makeState() {
   const lab = generateLabyrinth({ width: 4, height: 4, riverCount: 0, wormholeGroupCount: 0, wormholesPerGroup: 0, seed: 42 });

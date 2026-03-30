@@ -1,8 +1,8 @@
 // scripts/visualize.ts
 import { writeFileSync } from 'fs';
 import { join } from 'path';
-import { generateLabyrinth } from '../src';
-import { labyrinthToSVG } from '../src/visualize';
+import { generateLabyrinth } from '../src.js';
+import { labyrinthToSVG } from '../src/visualize.js';
 
 const CONFIG = {
   width: 5,

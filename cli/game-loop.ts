@@ -1,14 +1,10 @@
 import * as readline from 'readline';
-import { Action, Direction } from '../src/model/types';
-import { GameState } from '../src/model/game-state';
-import { renderGrid, renderText } from './renderer';
-import { parseCommand, HELP_TEXT } from './input';
-import { pickAction } from './ai';
-
-export interface PlayerConfig {
-  id: string;
-  isAI: boolean;
-}
+import { Action, Direction } from '../src/model/types.js';
+import { GameState } from '../src/model/game-state.js';
+import { GameSession } from '../src/usecases/session.js';
+import { renderGrid, renderText } from './renderer.js';
+import { parseCommand, HELP_TEXT } from './input.js';
+import { pickAction } from './ai.js';
 
 function question(rl: readline.Interface, prompt: string): Promise<string> {
   return new Promise(resolve => rl.question(prompt, resolve));
@@ -65,19 +61,22 @@ async function promptAction(
 }
 
 export async function runGameLoop(
-  initialState: GameState,
-  players: PlayerConfig[],
-  displayMode: 'grid' | 'text',
+  session: GameSession,
   rl: readline.Interface
 ): Promise<void> {
-  if (initialState.phase !== 'playing') {
-    throw new Error(`runGameLoop expects phase 'playing', got '${initialState.phase}'`);
+  const players = session.players;
+  const displayMode = session.sessionData.displayMode;
+
+  if (session.gameState.phase !== 'playing') {
+    throw new Error(`runGameLoop expects phase 'playing', got '${session.gameState.phase}'`);
   }
-  let state = initialState;
 
-  let nextPlayerIdx = 0; // tracks position in original players array
+  let nextPlayerIdx = 0;
 
-  while (state.phase !== 'finished') {
+  for (;;) {
+    const state = session.gameState;
+    if (state.phase === 'finished') break;
+
     // Find next alive player starting from nextPlayerIdx
     let found = false;
     for (let attempt = 0; attempt < players.length; attempt++) {
@@ -96,21 +95,24 @@ export async function runGameLoop(
         console.log(view);
 
         // AI or human turn
-        if (current.isAI) {
+        if (current.type === 'ai') {
           const action = pickAction(state, current.id);
           console.log(`\n${current.id} (AI) plays: ${formatAction(action)}`);
           await sleep(1000);
-          state = state.applyAction(current.id, action);
+          session.applyAction(current.id, action);
         } else {
           const action = await promptAction(state, current.id, rl);
           if (action === null) {
-            console.log('Goodbye!');
+            session.abandon();
+            await session.save();
+            console.log('Game saved. Goodbye!');
             rl.close();
             return;
           }
-          state = state.applyAction(current.id, action);
+          session.applyAction(current.id, action);
         }
 
+        await session.save();
         break;
       }
     }
@@ -121,9 +123,10 @@ export async function runGameLoop(
     }
   }
 
-  if (state.winner) {
+  if (session.gameState.winner) {
     console.clear();
-    console.log(`\n${state.winner} wins! Congratulations!\n`);
+    console.log(`\n${session.gameState.winner} wins! Congratulations!\n`);
+    await session.save();
   }
 
   rl.close();

@@ -1,5 +1,5 @@
 // cli/input.test.ts
-import { parseCommand } from './input';
+import { parseCommand } from './input.js';
 
 describe('parseCommand', () => {
   it('parses move with full direction word', () => {

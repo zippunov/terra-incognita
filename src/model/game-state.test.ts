@@ -1,5 +1,5 @@
-import { GameState } from './game-state';
-import { generateLabyrinth } from '../generator';
+import { GameState } from './game-state.js';
+import { generateLabyrinth } from '../usecases/generator.js';
 
 const lab = generateLabyrinth({
   width: 6, height: 6, riverCount: 1,

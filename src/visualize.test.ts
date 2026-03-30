@@ -1,6 +1,6 @@
 // src/visualize.test.ts
-import { generateLabyrinth } from './index';
-import { labyrinthToSVG } from './visualize';
+import { generateLabyrinth } from './index.js';
+import { labyrinthToSVG } from './visualize.js';
 
 const lab = generateLabyrinth({
   width: 6,

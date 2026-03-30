@@ -1,4 +1,4 @@
-import { Direction, Cell, LabyrinthData, River, WormholeGroup } from './types';
+import { Direction, Cell, LabyrinthData, River, WormholeGroup } from './types.js';
 
 export function opposite(dir: Direction): Direction {
   const map: Record<Direction, Direction> = { N: 'S', S: 'N', E: 'W', W: 'E' };

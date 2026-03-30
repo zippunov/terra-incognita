@@ -1,7 +1,7 @@
-import { toJSON, fromJSON } from './serialization';
-import { GameState } from './model/game-state';
-import { generateLabyrinth } from './generator';
-import { Labyrinth } from './model/labyrinth';
+import { toJSON, fromJSON } from './serialization.js';
+import { GameState } from './model/game-state.js';
+import { generateLabyrinth } from './usecases/generator.js';
+import { Labyrinth } from './model/labyrinth.js';
 
 describe('serialization', () => {
   const lab = generateLabyrinth({

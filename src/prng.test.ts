@@ -1,4 +1,4 @@
-import { makePRNG } from './prng';
+import { makePRNG } from './prng.js';
 
 describe('makePRNG', () => {
   it('produces the same sequence for the same seed', () => {
